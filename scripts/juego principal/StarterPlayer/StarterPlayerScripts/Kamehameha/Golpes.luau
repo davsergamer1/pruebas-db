@@ -351,6 +351,71 @@ local CLIPS = {
 		{36,0,1,1,1,0,0,0,0,0,0,-1,0,12,0,0,0,-12,-2,0,1,-1,0,-1,-3,11,0,3,11,0},
 		{40,0,0,0,0,0,0,0,0,0,0,0,0,11,0,0,0,-11,-1,0,0,-1,0,0,-3,11,0,3,11,0},
 	},
+	{ -- 24 quieto: respira y cambia el peso (bucle)
+		{0,1,-4,-3,-2,-11,0,2,9,0,0,4,0,4,0,9,0,-3,-5,0,8,7,0,-7,-2,14,-1,2,14,2},
+		{30,6,-2,1,0,-11,-1,2,10,1,0,7,0,5,0,11,-1,-5,-7,0,7,5,0,-7,-2,12,-1,1,10,1},
+		{60,11,-1,2,0,-10,-1,2,10,1,0,8,0,6,0,12,-1,-6,-7,0,7,5,0,-7,-2,13,-2,1,9,1},
+		{90,13,-4,-2,-2,-10,-2,3,11,1,0,6,0,5,0,11,-1,-5,-6,0,7,7,0,-8,-2,16,-2,2,12,2},
+		{120,12,-7,-6,-3,-10,-2,3,12,2,0,4,0,3,0,8,0,-3,-5,0,7,8,0,-7,-3,19,-1,2,15,3},
+		{150,7,-7,-6,-3,-11,-1,3,13,1,0,3,0,2,0,7,0,-2,-4,0,7,8,0,-7,-3,18,-1,2,16,3},
+		{180,1,-4,-3,-2,-11,0,2,13,0,0,4,0,4,0,9,0,-3,-5,0,8,7,0,-7,-2,14,-1,2,14,2},
+		{210,-6,-1,1,0,-12,1,2,13,-1,0,7,0,6,0,11,-1,-5,-6,0,8,6,0,-7,-2,10,-1,2,12,2},
+		{240,-10,0,1,-1,-12,1,2,12,-1,0,8,0,7,0,12,-1,-5,-5,0,8,6,0,-7,-2,9,-1,2,13,2},
+		{270,-12,-3,-3,-2,-13,1,3,11,-1,0,6,0,6,0,11,-1,-4,-4,0,8,7,0,-6,-2,12,-1,2,16,3},
+		{300,-9,-6,-7,-3,-12,1,4,10,-1,0,4,0,4,0,8,0,-2,-3,0,9,8,0,-6,-3,15,0,3,18,4},
+		{330,-5,-6,-7,-3,-12,0,3,10,0,0,3,0,3,0,7,0,-2,-3,0,8,8,0,-7,-3,16,-1,3,18,4},
+		{360,1,-4,-3,-2,-11,0,2,9,0,0,4,0,4,0,9,0,-3,-5,0,8,7,0,-7,-2,14,-1,2,14,2},
+	},
+	{ -- 25 caminar (medio ciclo; la otra mitad es el espejo)
+		{0,0,-13,-8,-5,-7,-1,5,6,1,0,-19,-1,3,0,25,-1,11,35,0,-4,-21,0,3,1,8,8,-2,21,-8},
+		{2,2,-16,-8,-5,-7,0,6,5,0,0,-20,-1,3,0,25,-1,11,32,0,-4,-24,0,4,1,14,12,-1,19,-9},
+		{4,3,-17,-9,-5,-6,0,7,5,0,0,-19,-1,3,0,24,-1,11,28,0,-4,-19,0,2,2,18,13,-1,27,-9},
+		{6,4,-16,-9,-5,-5,1,7,4,-1,0,-16,-1,3,0,22,-1,10,24,0,-3,-9,0,0,1,19,11,0,29,-4},
+		{8,5,-14,-8,-5,-3,1,7,3,-1,0,-13,-1,3,0,18,-1,7,18,0,-2,1,0,-1,1,18,8,1,23,1},
+		{10,6,-11,-8,-5,-2,2,6,1,-2,0,-8,0,3,0,13,-1,4,13,0,-2,10,0,-2,1,14,4,1,23,5},
+		{12,6,-8,-7,-4,0,2,5,0,-2,0,-3,0,3,0,7,0,1,7,0,-1,17,0,-1,0,9,2,1,22,9},
+		{14,6,-4,-6,-4,2,2,5,-2,-2,0,3,0,3,0,1,0,-2,1,0,-1,24,0,0,0,4,0,0,21,12},
+		{16,5,-6,-5,-3,4,2,4,-3,-2,0,9,0,-1,0,-4,0,-2,-4,0,-2,29,0,1,0,9,0,0,18,13},
+		{18,4,-9,-5,-3,5,2,4,-4,-2,0,15,1,-4,0,-9,0,-2,-8,0,-2,31,0,2,1,14,-2,-1,15,12},
+		{20,3,-12,-6,-4,6,1,4,-5,-1,0,20,1,-7,0,-14,1,-2,-13,0,-3,32,0,3,1,18,-4,-1,11,10},
+		{22,1,-12,-7,-4,7,1,4,-5,-1,0,23,1,-9,0,-17,1,-3,-17,0,-3,34,0,4,1,20,-7,-1,8,8},
+		{24,0,-13,-8,-5,7,1,5,-6,-1,0,25,1,-11,0,-19,1,-3,-21,0,-3,35,0,4,2,21,-8,-1,8,8},
+	},
+	{ -- 26 trotar (medio ciclo)
+		{0,7,-11,-23,-14,-12,0,14,9,0,0,-23,-1,8,0,49,-2,20,44,0,-10,-23,0,6,0,1,1,-4,27,-12},
+		{1,7,-19,-24,-15,-12,0,15,9,-1,0,-24,-1,8,0,50,-2,21,41,0,-9,-16,0,5,3,10,14,-3,34,-8},
+		{2,7,-25,-25,-16,-11,1,16,9,-1,0,-24,-1,8,0,49,-2,20,36,0,-8,-8,0,2,4,19,21,-2,44,-3},
+		{3,7,-30,-26,-16,-10,1,16,8,-1,0,-22,-1,8,0,47,-2,19,30,0,-6,3,0,0,4,25,21,1,44,6},
+		{4,6,-33,-26,-16,-8,1,16,6,-2,0,-19,-1,8,0,45,-2,16,22,0,-4,14,0,-2,3,28,16,2,37,14},
+		{5,5,-31,-25,-15,-6,2,16,5,-2,0,-15,-1,8,0,40,-2,12,13,0,-2,24,0,-4,1,25,9,3,37,24},
+		{6,4,-27,-23,-14,-4,2,15,3,-2,0,-9,0,8,0,35,-2,8,4,0,-1,33,0,-4,1,27,4,3,28,27},
+		{7,2,-27,-22,-13,-2,2,14,2,-2,0,-3,0,8,0,29,-1,3,-6,0,-1,40,0,-3,1,28,-1,2,20,25},
+		{8,1,-25,-20,-12,0,2,13,0,-2,0,4,0,8,0,21,-1,-2,-14,0,-1,47,0,-1,1,21,-5,1,16,26},
+		{9,0,-21,-18,-11,3,2,12,-2,-2,0,12,1,8,0,13,-1,-7,-21,0,-2,51,0,2,1,11,-4,-1,12,26},
+		{10,-1,-15,-17,-11,5,2,11,-4,-1,0,20,1,4,0,6,0,-7,-26,0,-4,53,0,5,1,9,-5,-2,10,24},
+		{11,-2,-4,-17,-10,7,1,10,-5,-1,0,28,1,-1,0,0,0,-7,-31,0,-5,53,0,7,2,12,-8,-2,9,21},
+		{12,-3,7,-17,-11,9,1,10,-7,-1,0,35,2,-6,0,-7,0,-7,-34,0,-7,51,0,8,2,15,-11,-3,8,18},
+		{13,-4,12,-18,-11,10,1,10,-8,-1,0,40,2,-10,0,-12,1,-7,-35,0,-8,49,0,9,3,17,-14,-3,7,14},
+		{14,-5,4,-19,-12,11,0,11,-9,0,0,45,2,-14,0,-17,1,-7,-34,0,-8,48,0,10,4,20,-15,-2,5,10},
+		{15,-6,-13,-21,-13,12,0,12,-9,0,0,48,2,-18,0,-21,1,-8,-30,0,-8,46,0,10,4,23,-14,-1,3,6},
+		{16,-7,-11,-23,-14,12,0,14,-9,0,0,49,2,-20,0,-23,1,-8,-23,0,-6,44,0,10,4,27,-12,0,1,1},
+	},
+	{ -- 27 correr (medio ciclo)
+		{0,13,-29,-43,-28,-14,-2,31,11,1,0,-24,-1,9,0,64,-3,26,59,0,-17,-1,0,5,0,0,0,-3,34,4},
+		{1,13,-24,-45,-29,-14,-2,32,11,0,0,-25,-1,9,0,64,-3,28,51,0,-12,14,0,0,3,5,13,0,34,16},
+		{2,12,-36,-46,-30,-12,-1,33,10,0,0,-24,-1,9,0,63,-3,26,41,0,-8,30,0,-4,4,15,23,3,29,27},
+		{3,10,-40,-46,-30,-10,-1,33,8,0,0,-20,-1,9,0,60,-3,21,27,0,-3,43,0,-7,2,18,16,5,20,32},
+		{4,7,-35,-46,-29,-8,0,33,6,-1,0,-15,-1,10,0,55,-3,14,12,0,0,55,0,-8,0,22,9,5,10,34},
+		{5,4,-38,-44,-28,-5,1,32,4,-1,0,-7,0,10,0,47,-2,7,-3,0,1,66,0,-6,0,16,1,3,2,34},
+		{6,1,-35,-42,-27,-1,1,30,1,-2,0,3,0,10,0,36,-2,-1,-18,0,0,72,0,-2,0,9,-2,1,-3,32},
+		{7,-2,-22,-40,-25,2,2,29,-2,-2,0,14,1,11,0,24,-1,-8,-30,0,-2,74,0,4,1,13,-7,-1,-4,29},
+		{8,-4,-8,-38,-24,6,2,27,-5,-2,0,26,1,7,0,12,-1,-10,-36,0,-5,72,0,9,2,15,-12,-3,-3,26},
+		{9,-7,0,-37,-24,9,2,27,-7,-1,0,39,2,0,0,2,0,-10,-36,0,-8,68,0,12,4,19,-14,-4,0,22},
+		{10,-9,-2,-38,-24,11,2,27,-9,-1,0,50,2,-8,0,-7,0,-9,-31,0,-9,65,0,15,5,23,-14,-4,1,18},
+		{11,-10,-15,-39,-25,13,2,28,-10,-1,0,58,3,-15,0,-15,1,-9,-23,0,-9,63,0,17,6,28,-10,-3,1,13},
+		{12,-12,-31,-41,-26,14,2,29,-11,-1,0,62,3,-22,0,-20,1,-9,-13,0,-8,61,0,17,5,32,-4,-2,1,8},
+		{13,-13,-29,-43,-28,14,2,31,-11,-1,0,64,3,-26,0,-24,1,-9,-1,0,-5,59,0,17,3,34,4,0,0,0},
+	},
 }
 Golpes._CLIPS = CLIPS
 
@@ -362,7 +427,18 @@ local BR, BL = Vector3.new(0.15, -1.5, 0).Unit, Vector3.new(-0.15, -1.5, 0).Unit
 -- Los miembros giran desde su propio centro y no desde la esquina de la articulación R6: así no se separan del cuerpo
 local CENTRO = {rShoulder = 0.7, lShoulder = 0.7, rHip = 1, lHip = 1}
 -- Une las poses con curvas, como Blender: un cuadro por cada 1/60 s, sin frenazos en cada pose guardada
-local BUCLE = {[19] = true, [20] = true, [22] = true}
+local BUCLE = {[19] = true, [20] = true, [22] = true, [24] = true, [25] = true, [26] = true, [27] = true}
+-- Caminar, trotar y correr: el segundo medio ciclo es el primero en espejo (24 en adelante: columnas 25 a 30 = pierna encogida)
+for i = 25, 27 do
+	local c = CLIPS[i]
+	local n, T = #c, c[#c][1]
+	for k = 2, n do
+		local f = c[k]
+		c[n + k - 1] = {f[1] + T, -f[2], f[3], f[4], f[5], -f[6], -f[7], f[8], -f[9], -f[10],
+			f[15], f[16], -f[17], -f[18], f[11], f[12], -f[13], -f[14], f[22], -f[23], -f[24], f[19], -f[20], -f[21],
+			-f[28], f[29], f[30], -f[25], f[26], f[27]}
+	end
+end
 local function curvar(clip, bucle)
 	local n, out = #clip, {}
 	local function pend(k, x) -- pendiente de la curva al pasar por la pose k
@@ -390,19 +466,21 @@ local function curvar(clip, bucle)
 	end
 	return out
 end
-for i = 18, 23 do CLIPS[i] = curvar(CLIPS[i], BUCLE[i]) end
+for i = 18, 27 do CLIPS[i] = curvar(CLIPS[i], BUCLE[i]) end
 
 local listos = {}
 for i, clip in CLIPS do
 	local out = {}
+	local andar = i >= 24
 	for k, f in clip do
+		local function corrido(a) return Vector3.new(f[a] or 0, f[a + 1] or 0, f[a + 2] or 0) / 100 end
 		local r, l = giro(f, 12), giro(f, 16)
 		out[k] = {t = f[1] / 60, pose = {
 			rootJoint = CFrame.new(f[2] / 100, f[3] / 100, f[4] / 100) * giro(f, 5),
 			neck = giro(f, 8),
-			rShoulder = r + r * BR * (f[11] / 100) + Vector3.new(f[25] or 0, f[26] or 0, f[27] or 0) / 100, -- el hombro acompaña al puño
-			lShoulder = l + l * BL * (f[15] / 100) + Vector3.new(f[28] or 0, f[29] or 0, f[30] or 0) / 100,
-			rHip = giro(f, 19), lHip = giro(f, 22),
+			rShoulder = r + r * BR * (f[11] / 100) + (andar and Vector3.zero or corrido(25)), -- el hombro acompaña al puño
+			lShoulder = l + l * BL * (f[15] / 100) + (andar and Vector3.zero or corrido(28)),
+			rHip = giro(f, 19) + (andar and corrido(25) or Vector3.zero), lHip = giro(f, 22) + (andar and corrido(28) or Vector3.zero),
 		}}
 	end
 	listos[i] = out
@@ -453,15 +531,38 @@ local function ejes(raw, m)
 	return out
 end
 
+-- Pone los pies en el suelo con las medidas REALES de este cuerpo (piernas cortas, largas o anchas).
+-- Si un pie se hunde, sube el cuerpo; si flota, lo baja en proporción a pegar (1 = de pie, 0 = puede ir por el aire)
+local function asentar(out, m, pegar)
+	local j = m.rootJoint
+	if not (out.rootJoint and out.rHip and out.lHip and j and m.rHip and m.lHip and m.rHip.Part1 and m.lHip.Part1) then return out end
+	local torso = j.C0 * out.rootJoint * j.C1:Inverse()
+	local bajo = math.huge
+	for _, n in {"rHip", "lHip"} do
+		local h = m[n]
+		local s = h.Part1.Size / 2
+		local pie = torso * h.C0 * out[n] * h.C1:Inverse()
+		local suelo = j.C0.Y + h.C0.Y - h.C1.Y - s.Y -- donde queda la suela con el cuerpo recto
+		for _, x in {-s.X, s.X} do
+			for _, z in {-s.Z, s.Z} do bajo = math.min(bajo, (pie * Vector3.new(x, -s.Y, z)).Y - suelo) end
+		end
+	end
+	local sube = bajo < 0 and -bajo or -bajo * pegar
+	out.rootJoint = CFrame.new(j.C0.Rotation:Inverse() * Vector3.new(0, sube, 0)) * out.rootJoint
+	return out
+end
+
 -- Pose del golpe i en el instante t, ya en los ejes de cada Motor6D de m
 function Golpes.pose(i, t, m)
 	local raw = {}
 	for n in m do raw[n] = cruda(i, t, n) end
-	return ejes(raw, m)
+	local out = ejes(raw, m)
+	return i <= 5 and asentar(out, m, 0) or out
 end
 
 local function hacia(a, b, vel, dt) return a + (b - a) * (1 - math.exp(-vel * dt)) end
 local ID = CFrame.identity
+local function suaveA(x) x = math.clamp(x, 0, 1) return x * x * (3 - 2 * x) end
 local PARTES = {"rootJoint", "neck", "rShoulder", "lShoulder", "rHip", "lHip"}
 
 -- ───────── Vuelo ─────────
@@ -626,7 +727,110 @@ function Golpes.salto(r, now)
 		end
 		raw.rootJoint = rj.Rotation + Vector3.new(rj.X, -3 - bajo, rj.Z)
 	end
-	return ejes(raw, r.m), el < 0.05 and 30 or 60
+	return asentar(ejes(raw, r.m), r.m, 1), el < 0.05 and 30 or 60
+end
+
+-- ───────── Quieto, caminar, trotar y correr ─────────
+-- La fase avanza con la distancia recorrida (no con el tiempo): el pie que pisa no patina a ninguna velocidad.
+local MARCHAS = {{25, 48, 4.0}, {26, 32, 8.6}, {27, 26, 13}} -- clip, cuadros del ciclo, lo que avanza en un ciclo (medido en el punto del pie que toca el suelo)
+local PROPIAS = {Idle = true, Animation1 = true, Animation2 = true, WalkAnim = true, RunAnim = true, JumpAnim = true, FallAnim = true, RthroIdlePose = true, ToolNoneAnim = true}
+local function ocupado(hum) -- bailes, nadar, trepar...: manda esa animación
+	local an = hum:FindFirstChildOfClass("Animator")
+	if not an then return false end
+	for _, t in an:GetPlayingAnimationTracks() do
+		if t.WeightTarget > 0.01 then
+			local a = t.Animation
+			local n = a and a.Name or t.Name
+			if not PROPIAS[n] or (n:find("^Animation") and a and a.Parent and a.Parent.Name:find("dance")) then return true end
+		end
+	end
+	return false
+end
+function Golpes.andar(r, now, dt)
+	local root, hum, m = r.char:FindFirstChild("HumanoidRootPart"), r.hum, r.m
+	local v = r.andar
+	if not v then v = {fase = 0, sem = math.random() * 6, vel = Vector3.zero, ang = 0, inc = 0, incV = 0, lado = 0, mira = 0} r.andar = v end
+	if not root or root.Anchored or hum.PlatformStand or hum.Sit or r.char:GetAttribute("Flying") then return end
+	local est = hum:GetState()
+	if est == EST.Swimming or est == EST.Climbing or est == EST.Seated then return end
+	if now > v.mira then v.mira, v.ocupado = now + 0.15, ocupado(hum) end
+	if v.ocupado then return end
+	dt = math.min(dt, 0.1)
+	local alto = m.rHip and m.rHip.Part1 and m.rHip.Part1.Size.Y / 2 or 1 -- largo de su pierna: manda en la zancada
+	local real = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
+	if real.Magnitude > 60 then real = real.Unit * 60 end
+	local antes = v.vel
+	v.vel = v.vel:Lerp(real, 1 - math.exp(-14 * dt))
+	local vel = v.vel.Magnitude / alto
+	-- cuánto de cada marcha
+	v.q = hacia(v.q or 1, 1 - suaveA(vel / 2.5), 13, dt) -- entra y sale de la carrera en unos cuadros, sin tirón
+	local quieto = v.q
+	v.tr, v.ca = hacia(v.tr or 0, suaveA((vel - 6) / 6), 14, dt), hacia(v.ca or 0, suaveA((vel - 16) / 8), 9, dt)
+	local aTrote, aCarrera = v.tr, v.ca
+	local pesos = {(1 - aTrote), aTrote * (1 - aCarrera), aTrote * aCarrera}
+	local ciclo = 0
+	for i, x in MARCHAS do ciclo += pesos[i] * x[3] end
+	-- hacia dónde camina, visto desde el cuerpo: de lado las piernas giran, hacia atrás la marcha va al revés
+	local cf = root.CFrame
+	if vel > 1 then
+		local a = math.atan2(v.vel:Dot(cf.RightVector), v.vel:Dot(cf.LookVector))
+		if math.abs(a) > (v.atras and 1.6 or 1.85) then v.atras = true else v.atras = false end
+		if v.atras then a = a > 0 and a - math.pi or a + math.pi end
+		v.ang += (a - v.ang) * (1 - math.exp(-12 * dt))
+	else
+		v.ang *= math.exp(-6 * dt)
+	end
+	v.fase = (v.fase + (v.atras and -1 or 1) * vel * dt / ciclo) % 1
+	-- peso: se inclina al arrancar, se echa atrás al frenar (muelle) y se ladea en las curvas
+	local acel = dt > 0 and (v.vel - antes):Dot(cf.LookVector) / dt or 0
+	local meta = math.clamp(-acel / 700, -0.16, 0.2)
+	for _ = 1, 3 do
+		v.incV += ((meta - v.inc) * 120 - v.incV * 13) * dt / 3
+		v.inc += v.incV * dt / 3
+	end
+	local rumbo = math.atan2(-cf.LookVector.X, -cf.LookVector.Z)
+	local gira = dt > 0 and ((rumbo - (v.rumbo or rumbo) + math.pi) % (2 * math.pi) - math.pi) / dt or 0
+	v.rumbo = rumbo
+	v.lado = hacia(v.lado, math.clamp(gira * 0.05, -0.22, 0.22) * math.min(vel / 14, 1.4), 7, dt)
+
+	local raw = {}
+	local tq = (now + v.sem) % Golpes.dur(24)
+	for _, n in PARTES do
+		local mar, suma
+		for i, x in MARCHAS do
+			local p = pesos[i]
+			if p > 0.001 then
+				local c = cruda(x[1], v.fase * x[2] / 60, n)
+				if mar then suma += p mar = mar:Lerp(c, p / suma) else mar, suma = c, p end
+			end
+		end
+		raw[n] = quieto > 0.001 and mar:Lerp(cruda(24, tq, n), quieto) or mar
+	end
+	-- girar la marcha hacia donde se mueve: las piernas del todo, el torso solo un poco
+	local a = v.ang * (1 - quieto)
+	if math.abs(a) > 0.02 then
+		local L, Y = CFrame.Angles(0, -a * 0.65, 0), CFrame.Angles(0, -a * 0.35, 0)
+		local rj = raw.rootJoint
+		raw.rootJoint = Y * (L * rj.Rotation * L:Inverse()) + rj.Position
+		for _, n in {"rHip", "lHip"} do raw[n] = L * raw[n] * L:Inverse() end
+		raw.neck = Y:Inverse() * raw.neck
+	end
+	local rj = raw.rootJoint
+	local T = CFrame.Angles(v.inc, 0, v.lado) * rj.Rotation
+	local dif = T:Inverse() * rj.Rotation -- las piernas no se inclinan con el cuerpo
+	raw.rHip, raw.lHip = dif * raw.rHip, dif * raw.lHip
+	raw.neck = CFrame.Angles(-v.inc * 0.6, 0, -v.lado * 0.6) * raw.neck
+	-- ningún pie se hunde
+	local bajo = math.huge
+	for n, x in {rHip = 0.5, lHip = -0.5} do
+		local h = raw[n]
+		local pie = T * CFrame.new(Vector3.new(x, -1, 0) + h.Position) * h.Rotation
+		for _, z in {-0.5, 0.5} do bajo = math.min(bajo, (pie * Vector3.new(-0.5, -2, z)).Y, (pie * Vector3.new(0.5, -2, z)).Y) end
+	end
+	local y = math.max(rj.Y, -3 - bajo)
+	y += (-3 - bajo - y) * quieto
+	raw.rootJoint = T + Vector3.new(rj.X, y, rj.Z)
+	return asentar(ejes(raw, m), m, math.max(quieto, pesos[1])) -- al trotar y correr hay un momento en el aire
 end
 
 -- ───────── Cargar ki ─────────
@@ -687,7 +891,8 @@ function Golpes.carga(e, t0, now, m, lleno, vuela)
 	raw.rShoulder *= CFrame.Angles(r(7, 27) * 0.1, 0, r(8, 25) * 0.1)
 	raw.lShoulder *= CFrame.Angles(r(9, 26) * 0.1, 0, r(10, 28) * 0.1)
 	mangas(raw, m)
-	return ejes(raw, m), t < 0.05 and 30 or 60
+	local out = ejes(raw, m)
+	return vuela and out or asentar(out, m, 1), t < 0.05 and 30 or 60
 end
 
 -- Al dejar de cargar: suelta el aire y vuelve a pararse. nil = ya terminó
@@ -700,7 +905,7 @@ function Golpes.soltar(el, lleno, m)
 	end
 	pisar(raw)
 	mangas(raw, m)
-	return ejes(raw, m), 60
+	return asentar(ejes(raw, m), m, 1), 60
 end
 
 -- ───────── Kamehameha ─────────
@@ -823,7 +1028,15 @@ function Golpes.kame(e, now, m, vuela)
 		raw.lShoulder = a * raw.lShoulder.Rotation + raw.lShoulder.Position
 	end
 	brazos(raw, m, e.tf and 0.3 or 0.42) -- al disparar, muñecas pegadas
-	return ejes(raw, m)
+	-- cuerpos sin malla de pecho grueso (Corpulento, Coloso...): los brazos salen por delante del pecho en vez de meterse en él
+	local torso = m.rHip and m.rHip.Part0
+	if torso and torso.Parent and not torso.Parent:FindFirstChild("CuerpoTorso") then
+		local fuera = Vector3.new(0, 0, -math.max(torso.Size.Z - 1, 0) * 0.75 / math.abs(m.rHip.C0.Y))
+		raw.rShoulder += fuera
+		raw.lShoulder += fuera
+	end
+	local out = ejes(raw, m)
+	return vuela and out or asentar(out, m, 1)
 end
 
 return Golpes

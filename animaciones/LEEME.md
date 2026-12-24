@@ -8,3 +8,5 @@
 - **aura.blend**: llamas hechas en Blender (descartadas: el juego usa la imagen original, en arte/aura).
 
 En *como se hicieron* están los programas de Baku que las generan; los de *carga_ajustes* son los retoques hechos después en la ventana de Blender.
+
+- **caminar y correr**: quieto, caminar, trotar y correr. Hecho con Baku; el script esta en `como se hicieron\caminar y correr.js`.

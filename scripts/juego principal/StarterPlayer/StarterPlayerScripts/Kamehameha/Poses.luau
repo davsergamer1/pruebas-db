@@ -536,8 +536,20 @@ local function step(_, dt)
 			if r.jugador then Golpes.sentir(r, now, dt) end
 			local claimed = (claims[char] or 0) > 0
 			local target, follow, clip
-			if not claimed then target, follow, clip = pickTarget(r, now) end
-			if target and r.r6 and not clip then target = Poses.toR6(target, r.m) end
+			local base, baseA -- quieto / caminar / correr (Golpes.lua): también rellena lo que la acción no usa (las piernas al lanzar ki corriendo)
+			if not claimed then
+				target, follow, clip = pickTarget(r, now)
+				if target and r.r6 and not clip then target = Poses.toR6(target, r.m) end
+				base = r.r6 and r.jugador and Golpes.andar(r, now, dt) or nil
+				if base and not target then
+					r.libre = r.libre or now
+					target, clip = base, true
+					follow = now - r.libre < 0.3 and 14 or 60
+				else
+					r.libre = nil
+				end
+				baseA = math.min(dt * (now - (r.libre or 0) < 0.3 and 14 or 60), 1)
+			end
 			if claimed then
 				r.w = 0 -- otro módulo controla el cuerpo: no tocamos nada
 			else
@@ -548,7 +560,11 @@ local function step(_, dt)
 				local aw = math.clamp(dt * (clip and 30 or 10), 0, 1)
 				for name, j in pairs(r.m) do
 					local tg = target and target[name]
-					if tg then
+					local rell = not tg and base and base[name]
+					if rell then
+						r.cur[name] = r.cur[name]:Lerp(rell, baseA)
+						r.wj[name] = r.wj[name] + (1 - r.wj[name]) * aw
+					elseif tg then
 						r.cur[name] = r.cur[name]:Lerp(tg, math.min(a * (clip and 1 or LAG[name] or 1), 1))
 						r.wj[name] = r.wj[name] + (1 - r.wj[name]) * aw
 					else
