@@ -420,7 +420,10 @@ local function onFx(char, id, a, b, extra)
 		if not extra.guard then -- contra la guardia, el efecto es el del bloqueo (guard_hit)
 			MeleeFX.hit(b - dir * 0.9 + Vector3.new(0, n == 4 and 1 or 0.4, 0), n == 4 and Vector3.new(dir.X * 0.4, 1, dir.Z * 0.4).Unit or dir, heavy, MeleeFX.color(char))
 			if typeof(victim) == "Instance" then
-				Poses.play(victim, "hitReact", {side = (n % 2 == 0) and -1 or 1, k = heavy and 1.4 or 1})
+				local vr = victim:FindFirstChild("HumanoidRootPart")
+				local detras = vr and dir:Dot(vr.CFrame.LookVector) > 0.35 -- por la espalda reacciona hacia delante
+				Poses.play(victim, "hitReact", {side = (n % 2 == 0) and -1 or 1, k = heavy and 1.4 or 1, girado = n == 2,
+					clip = detras and 31 or n == 3 and 29 or n == 4 and 30 or heavy and 32 or 28})
 			end
 		end
 		Poses.freeze(char, freeze)

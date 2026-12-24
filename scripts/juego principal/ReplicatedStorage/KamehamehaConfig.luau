@@ -21,7 +21,7 @@ CFG.BEAM_LENGTH = 300
 ----------------------------------------------------
 -- CARGA
 ----------------------------------------------------
-CFG.KI_RADIUS_MAX = 0.8  -- Radio del núcleo de la esfera entre las manos (halos llegan a ~2.5x)
+CFG.KI_RADIUS_MAX = 0.32  -- Radio del núcleo de la esfera entre las manos (halos llegan a ~2.5x)
 CFG.NUM_RAYS = 24        -- 24 rayos 3D estilo DBZ canon
 CFG.RAY_LEN_MAX = 10
 ----------------------------------------------------

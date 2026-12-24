@@ -1066,12 +1066,14 @@ function Extras.kiDome(folder, pos, r, color, dur)
 end
 
 -- El mundo se oscurece mientras TÚ cargas (solo en tu pantalla) y vuelve al soltar
-function Extras.tension(folder, character, color, time)
+function Extras.tension(folder, character, color, time, rayos)
 	if character ~= Players.LocalPlayer.Character then return end
 	local cc = Instance.new("ColorCorrectionEffect")
 	cc.Name = "KiTension"
 	cc.Parent = game:GetService("Lighting")
-	TW(cc, {Brightness = -0.09, Contrast = 0.12, TintColor = CFG.WHITE:Lerp(color, 0.14)}, time, ES.Quad, ED.Out)
+	local hora = game:GetService("Lighting").ClockTime
+	local dia = rayos and hora > 6 and hora < 18 -- de día se oscurece más, para que los rayos resalten; de noche ya resaltan
+	TW(cc, {Brightness = dia and -0.15 or -0.09, Contrast = dia and 0.26 or 0.12, TintColor = CFG.WHITE:Lerp(color, 0.14)}, time, ES.Quad, ED.Out)
 	folder.Destroying:Once(function()
 		TW(cc, {Brightness = 0, Contrast = 0, TintColor = CFG.WHITE}, 0.35)
 		Debris:AddItem(cc, 0.4)

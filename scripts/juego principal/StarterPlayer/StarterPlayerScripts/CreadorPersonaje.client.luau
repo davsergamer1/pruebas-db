@@ -499,6 +499,7 @@ local function abrir(datosPrevios, desdeMenu) -- desdeMenu: se abrió desde el m
 		{"Pelo", "TU PEINADO", "Míralo también transformado, a la derecha", {}, {}},
 		{"Cara", "TU MIRADA", "La cara y el color de los ojos", {{celda = {193, 142}, color = {"colorOjos", Personaje.COLOR_OJOS}, pintar = function()
 			for i, it in ipairs(Personaje.MIRADAS) do
+				if not (Personaje.ofrece(d.sexo, "mirada", i) or d.mirada == i) then continue end
 				local _, iris = miniCabeza(opcion(i, it.nombre, "mirada"), nil, nil, i)
 				table.insert(refrescos, function() iris.ImageColor3 = Personaje.COLOR_OJOS[d.colorOjos]:Lerp(BLANCO, 0.12) end)
 			end
@@ -539,7 +540,7 @@ local function abrir(datosPrevios, desdeMenu) -- desdeMenu: se abrió desde el m
 	for g in ipairs(Personaje.GRUPOS_PELO) do
 		PELOS[g] = {celda = {125, 134}, color = {"colorPelo", Personaje.COLOR_PELO}, pintar = function()
 			for i, it in ipairs(Personaje.PELOS) do
-				if it.grupo == g then
+				if it.grupo == g and (Personaje.ofrece(d.sexo, "pelo", i) or d.pelo == i) then
 					local h = miniCabeza(opcion(i, it.nombre, "pelo"), it, Personaje.COLOR_PELO[d.colorPelo])
 					if h then table.insert(refrescos, function() h.Color = Personaje.COLOR_PELO[d.colorPelo] end) end
 				end
@@ -590,10 +591,10 @@ local function abrir(datosPrevios, desdeMenu) -- desdeMenu: se abrió desde el m
 				Tinta.corte(b)
 				b.Activated:Connect(function()
 					if d.sexo == i then return end
-					-- quien no ha tocado el pelo ni la cara recibe unos que le vayan al cuerpo nuevo
-					local de, a = i == 2 and {2, 1} or {29, 5}, i == 2 and {29, 5} or {2, 1}
-					if d.pelo == de[1] then d.pelo = a[1] grupo[3] = Personaje.PELOS[d.pelo].grupo end
-					if d.mirada == de[2] then d.mirada = a[2] end
+					-- el cuerpo es el mismo: solo cambian el pelo y la cara, si los que lleva no son de los que se ofrecen
+					local a = i == 2 and {29, 5} or {2, 1}
+					if not Personaje.ofrece(i, "pelo", d.pelo) or i == 2 and d.pelo == 2 then d.pelo = a[1] grupo[3] = Personaje.PELOS[d.pelo].grupo end
+					if not Personaje.ofrece(i, "mirada", d.mirada) then d.mirada = a[2] end
 					if i == 2 and d.camisa == 8 then d.camisa = 7 end
 					cambiar("sexo", i)
 					estallar(true)

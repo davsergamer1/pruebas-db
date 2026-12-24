@@ -10,3 +10,5 @@
 En *como se hicieron* están los programas de Baku que las generan; los de *carga_ajustes* son los retoques hechos después en la ventana de Blender.
 
 - **caminar y correr**: quieto, caminar, trotar y correr. Hecho con Baku; el script esta en `como se hicieron\caminar y correr.js`.
+- **recibir golpes y guardia**: golpe en la cara, estómago, gancho, espalda, salir lanzado, guardia quieta y caminando, y bloqueo. Hecha con Baku y sacada de Blender con el plugin RBX Animation Importer.
+- **kamehameha nuevo**: la versión que usa el juego. Abre los brazos en círculo, junta las palmas, se retuerce hasta la cadera, zancada y disparo, aguanta el rayo y respira.

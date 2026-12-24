@@ -430,6 +430,9 @@ ACTIONS.blockHit = {dur = 0.22, follow = 45, fn = function(el, _, r)
 	return t
 end}
 
+ACTIONS.hitReact.clip = function(d) return d.clip or 28, d.girado end -- 28 cara, 29 estómago, 30 gancho, 31 espalda, 32 lanzado
+ACTIONS.blockHit.clip = function() return 35 end
+
 -- Cargar ki: agachado, puños a los lados
 STATES.kiCharge = {prio = 20, follow = 9, fn = function(el)
 	return gatherPose(0.85 + 0.15 * math.sin(el * 3), el)
@@ -476,9 +479,12 @@ local function pickTarget(r, now)
 		end
 		local el = now - a.t0
 		if r.r6 and a.def.clip then
-			local i = a.def.clip(a.data)
-			if el < Golpes.dur(i) then
-				return Golpes.pose(i, el, r.m), el < 0.05 and 32 or 60, true -- entra suave desde donde esté el cuerpo
+			local i, girado = a.def.clip(a.data)
+			-- tras un golpe, si ya se está moviendo no espera a que termine
+			local sale = i >= 28 and i <= 32 and el > (i == 32 and 1 or 0.3) and r.hum.MoveDirection.Magnitude > 0.1
+			if el < Golpes.dur(i) and not sale then
+				local aire = r.char:GetAttribute("Flying") == true or r.salto ~= nil and r.salto.aire ~= nil
+				return Golpes.pose(i, el, r.m, girado, aire), el < 0.05 and 32 or 60, true -- entra suave desde donde esté el cuerpo
 			end
 		elseif el < a.def.dur * (a.data.durMul or 1) then
 			return a.def.fn(el, a.data, r), a.def.follow
@@ -491,6 +497,14 @@ local function pickTarget(r, now)
 		if not bestP or s.def.prio > bestP then best, bestP = s, s.def.prio end
 	end
 	if best then
+		if best.def == STATES.guard and r.r6 then -- guardia animada (Golpes.lua); en el aire solo los brazos
+			local root, vuela = r.char:FindFirstChild("HumanoidRootPart"), r.states.fly
+			if vuela and root then return Golpes.cubrir(Golpes.vuelo(vuela.data, root, now, r.m), now, r.m), 26, true end
+			local s = r.salto and Golpes.salto(r, now)
+			if s and r.salto.aire then return Golpes.cubrir(s, now, r.m), 26, true end
+			if r.base then return r.base, 60, true end
+			return Golpes.pose(33, (now - best.t0) % Golpes.dur(33), r.m), now - best.t0 < 0.2 and 20 or 60, true
+		end
 		if best.def == STATES.fly and r.r6 then
 			local root = r.char:FindFirstChild("HumanoidRootPart")
 			if root then -- vuelo animado (Golpes.lua); entra suave al despegar y al acabar un golpe
@@ -538,9 +552,10 @@ local function step(_, dt)
 			local target, follow, clip
 			local base, baseA -- quieto / caminar / correr (Golpes.lua): también rellena lo que la acción no usa (las piernas al lanzar ki corriendo)
 			if not claimed then
+				base = r.r6 and r.jugador and Golpes.andar(r, now, dt) or nil
+				r.base = base
 				target, follow, clip = pickTarget(r, now)
 				if target and r.r6 and not clip then target = Poses.toR6(target, r.m) end
-				base = r.r6 and r.jugador and Golpes.andar(r, now, dt) or nil
 				if base and not target then
 					r.libre = r.libre or now
 					target, clip = base, true

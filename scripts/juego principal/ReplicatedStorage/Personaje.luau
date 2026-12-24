@@ -166,9 +166,19 @@ Personaje.CUERPOS = {
 	{nombre = "Compacto", torso = {1.02, 0.86, 1.05}, brazo = {0.98, 0.84}, pierna = {1, 0.74}, cabeza = 1.12},
 	{nombre = "Coloso", torso = {1.34, 1.1, 1.3}, brazo = {1.4, 1.12}, pierna = {1.2, 0.96}, cabeza = 0.94},
 }
--- sexo del personaje. Solo cambia el aspecto. El cuerpo de mujer usa las piezas R6 "Woman" de Roblox: siguen el tamaño y la ropa de siempre
+-- sexo del personaje: el cuerpo es EL MISMO para todos (así cada animación vale para todos). Solo cambian los pelos y caras que ofrece el creador
 Personaje.SEXOS = {"Hombre", "Mujer"}
-local PIEZAS_MUJER = {Torso = 82987757, RightArm = 83001181, LeftArm = 83001137, LeftLeg = 746826007, RightLeg = 746825633}
+local function juego(...) local t = {} for _, n in ipairs({...}) do t[n] = true end return t end
+local PELO_MUJER = juego("Rebelde", "Cometa", "Puntas", "Primitivo", "Ancestral", "Sombra", "Viento", "Seda", "Lluvia", "Melena", "Rebelde largo", "Coleta", "Coletas", "Ondas", "Cortina", "Liso")
+local SOLO_MUJER = juego("Seda", "Melena", "Coleta", "Coletas", "Ondas", "Decidida", "Malvada", "Tranquila")
+local CARA_MUJER = juego("Decidida", "Malvada", "Tranquila", "Amable")
+-- ¿se ofrece esta opción a este sexo? (lo ya guardado se respeta siempre)
+function Personaje.ofrece(sexo, campo, i)
+	local it = campo == "pelo" and Personaje.PELOS[i] or campo == "mirada" and Personaje.MIRADAS[i]
+	if not it or campo == "pelo" and i == 1 then return true end
+	if sexo == 2 then return (campo == "pelo" and PELO_MUJER or CARA_MUJER)[it.nombre] == true end
+	return not SOLO_MUJER[it.nombre]
+end
 Personaje.ALTOS = {0.82, 0.88, 0.94, 1, 1.07, 1.14, 1.22}
 Personaje.ANCHOS = {0.8, 0.87, 0.94, 1, 1.07, 1.15, 1.24}
 
@@ -242,7 +252,7 @@ end
 function Personaje.alAzar()
 	local d = {version = VERSION}
 	for k, n in pairs(CAMPOS) do d[k] = math.random(n) end
-	if d.pelo == 1 then d.pelo = 2 end
+	for _, k in ipairs({"pelo", "mirada"}) do while k == "pelo" and d[k] == 1 or not Personaje.ofrece(d.sexo, k, d[k]) do d[k] = math.random(CAMPOS[k]) end end
 	if d.sexo == 2 and d.camisa == 8 then d.camisa = 7 end
 	for _, k in ipairs(DE_RAZA) do d[k] = math.random((Personaje.opcionesRaza(d.raza, k))) end
 	for _, k in ipairs({"colorRasgo", "colorMarca"}) do if math.random() < 0.6 then d[k] = 1 end end
@@ -298,7 +308,7 @@ end
 local function cuerpo(char, d)
 	local torso, head, root = char:FindFirstChild("Torso"), char:FindFirstChild("Head"), char:FindFirstChild("HumanoidRootPart")
 	if not (torso and head and root) or head:IsA("MeshPart") then return end
-	local c, h, w = Personaje.CUERPOS[d.tipo], Personaje.ALTOS[d.alto], Personaje.ANCHOS[d.ancho] * (d.sexo == 2 and 0.96 or 1)
+	local c, h, w = Personaje.CUERPOS[d.tipo], Personaje.ALTOS[d.alto], Personaje.ANCHOS[d.ancho]
 	local t = V(c.torso[1] * w, c.torso[2] * h, c.torso[3] * w)
 	local b, bl = c.brazo[1] * w, c.brazo[2] * h
 	local p, pl = c.pierna[1] * w, c.pierna[2] * h
@@ -583,12 +593,6 @@ function Personaje.vestir(char, raw)
 		if o:IsA("Accessory") or o:IsA("Shirt") or o:IsA("Pants") or o:IsA("ShirtGraphic") or o:IsA("BodyColors") or o:IsA("CharacterMesh") or o.Name == "HairPersonaje" or o.Name == "RasgosRaza" or o.Name == "AccesoriosPersonaje" or o.Name == "Cabeza" then o:Destroy() end
 	end
 	for _, o in ipairs(head:GetChildren()) do if o:IsA("Decal") then o:Destroy() end end
-	if d.sexo == 2 and char:FindFirstChild("Torso") then
-		for parte, id in pairs(PIEZAS_MUJER) do
-			local c = Instance.new("CharacterMesh")
-			c.Name, c.BodyPart, c.MeshId, c.Parent = "Cuerpo" .. parte, Enum.BodyPart[parte], id, char
-		end
-	end
 	local bc = Instance.new("BodyColors")
 	for _, k in ipairs({"HeadColor3", "TorsoColor3", "LeftArmColor3", "RightArmColor3", "LeftLegColor3", "RightLegColor3"}) do bc[k] = piel end
 	bc.Parent = char
