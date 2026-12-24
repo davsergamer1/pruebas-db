@@ -623,7 +623,7 @@ local function startCinema(char, root, rec, total)
 	local hiddenGuis, coreStates = {}, {}
 	if pg then
 		for _, g in ipairs(pg:GetChildren()) do
-			if g:IsA("ScreenGui") and g.Name ~= "KamehamehaFlash" and g.Name ~= "SSJImpactOverlay" and g.Enabled then
+			if g:IsA("LayerCollector") and g.Name ~= "KamehamehaFlash" and g.Name ~= "SSJImpactOverlay" and g.Enabled then
 				g.Enabled = false
 				table.insert(hiddenGuis, g)
 			end
@@ -637,6 +637,32 @@ local function startCinema(char, root, rec, total)
 			end
 		end
 		SG:SetCoreGuiEnabled(Enum.CoreGuiType.All, false)
+	end)
+	-- letreros, carteles y nombres del mundo: fuera mientras dura la escena (solo en esta pantalla)
+	local maderas, nombres = {}, {}
+	pcall(function()
+		for _, d in ipairs(workspace:GetDescendants()) do
+			if d:IsA("LayerCollector") then
+				if d.Enabled and not d:IsDescendantOf(rec.folder) then
+					d.Enabled = false
+					table.insert(hiddenGuis, d)
+				end
+			elseif d:IsA("Humanoid") then
+				nombres[d] = d.DisplayDistanceType
+				d.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+			end
+		end
+		local mapa = workspace:FindFirstChild("Mapa")
+		for _, poste in ipairs(mapa and mapa:GetChildren() or {}) do
+			if poste.Name == "PosteDirecciones" then
+				for _, d in ipairs(poste:GetDescendants()) do
+					if d:IsA("BasePart") then
+						d.LocalTransparencyModifier = 1
+						table.insert(maderas, d)
+					end
+				end
+			end
+		end
 	end)
 	local bars, topBar, botBar
 	if pg then
@@ -774,6 +800,10 @@ local function startCinema(char, root, rec, total)
 		for _, g in ipairs(hiddenGuis) do
 			if g.Parent then g.Enabled = true end
 		end
+		for _, d in ipairs(maderas) do d.LocalTransparencyModifier = 0 end
+		for h, tipo in pairs(nombres) do
+			if h.Parent then h.DisplayDistanceType = tipo end
+		end
 		pcall(function()
 			local SG = game:GetService("StarterGui")
 			for ct, on in pairs(coreStates) do SG:SetCoreGuiEnabled(ct, on) end
@@ -846,10 +876,17 @@ local function startCinema(char, root, rec, total)
 	local contraP, contra = foco(15)
 	local rellenoP, relleno = foco(18)
 	-- resplandor dorado: una pared y un suelo de luz que tapan el mundo, con columnas que respiran y los bordes en verde sombra
-	local luzPared, luzSuelo, columnas
+	local luzPared, luzSuelo, columnas, centro, rayas, chispas, sombras
+	local colBase, colClaro, colSombra
+	local LATIDOS = {17.1, 18.1, 18.9} -- cada palabra del título
+	local function latido(seg)
+		local p = 0
+		for _, t in ipairs(LATIDOS) do if seg > t then p += math.exp(-4.5 * (seg - t)) end end
+		return math.min(p, 1)
+	end
 	function fondoDorado(seg)
 		if not seg then
-			if luzPared then luzPared:Destroy() luzSuelo:Destroy() luzPared, luzSuelo, columnas = nil, nil, nil end
+			if luzPared then luzPared:Destroy() luzSuelo:Destroy() chispas:Destroy() luzPared, luzSuelo, columnas = nil, nil, nil end
 			return
 		end
 		local tono = useForm(char)
@@ -857,6 +894,7 @@ local function startCinema(char, root, rec, total)
 			local base = tono.shift(Color3.fromRGB(206, 196, 108))
 			local claro = tono.shift(Color3.fromRGB(236, 230, 164))
 			local sombra = tono.shift(Color3.fromRGB(118, 120, 44))
+			colBase, colClaro, colSombra = base, claro, sombra
 			luzPared = anchoredGhost(rec.folder, Vector3.new(90, 44, 0.4), cf0)
 			luzSuelo = anchoredGhost(rec.folder, Vector3.new(90, 0.1, 60), cf0)
 			for _, p in ipairs({luzPared, luzSuelo}) do p.Transparency, p.Material, p.Color = 0, Enum.Material.Neon, base end
@@ -874,20 +912,56 @@ local function startCinema(char, root, rec, total)
 				return f
 			end
 			columnas = {}
-			for _, x in ipairs({0.26, 0.74}) do franja(x, 0.26, sombra, 0.75, 1) end
-			franja(0.5, 0.24, claro, 0.8, 2) -- el centro, detrás de él, es lo más claro
+			sombras = {franja(0.26, 0.26, sombra, 0.75, 1), franja(0.74, 0.26, sombra, 0.75, 1)}
+			centro = franja(0.5, 0.24, claro, 0.8, 2) -- el centro, detrás de él, es lo más claro
 			for n, c in ipairs({{0.37, 0.05, 0.6}, {0.425, 0.03, 0.5}, {0.47, 0.06, 0.55}, {0.545, 0.035, 0.6}, {0.59, 0.06, 0.5}, {0.65, 0.04, 0.55}}) do
 				columnas[n] = {franja(c[1], c[2], claro, c[3], 3), c[1], c[2]}
 			end
+			-- hebras de luz que suben por detrás de él
+			rayas = {}
+			for n = 1, 16 do
+				local f = Instance.new("Frame")
+				f.AnchorPoint, f.BorderSizePixel, f.ZIndex = Vector2.new(0.5, 0.5), 0, 4
+				f.BackgroundColor3 = tono.shift(Color3.fromRGB(255, 252, 214))
+				f.Size = UDim2.fromScale(0.0012 + math.random() * 0.0022, 0.1 + math.random() * 0.16)
+				local g = Instance.new("UIGradient")
+				g.Rotation = 90
+				g.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.35, 0.15), NumberSequenceKeypoint.new(1, 1)})
+				g.Parent = f
+				f.Parent = gui
+				rayas[n] = {f, 0.31 + 0.38 * ((n - 0.5) / 16) + (math.random() - 0.5) * 0.02, 0.35 + math.random() * 0.5, math.random()}
+			end
 			gui.Parent = luzPared
+			-- destellos que suben alrededor de la figura
+			chispas = anchoredGhost(rec.folder, Vector3.new(16, 0.2, 7), CFrame.new(root.Position - Vector3.new(0, 2.8, 0)))
+			local e = Instance.new("ParticleEmitter")
+			e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+			e.Color = ColorSequence.new(tono.shift(Color3.fromRGB(255, 250, 205)), tono.shift(Color3.fromRGB(255, 214, 80)))
+			e.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.2, 0.34), NumberSequenceKeypoint.new(1, 0)})
+			e.Lifetime, e.Speed, e.Rate = NumberRange.new(0.9, 1.7), NumberRange.new(4, 9), 26 * (CFG.PART_MULT or 1)
+			e.EmissionDirection, e.SpreadAngle = Enum.NormalId.Top, Vector2.new(6, 6)
+			e.LightEmission, e.LightInfluence, e.ZOffset = 0.6, 0, 1
+			e.Parent = chispas
 		end
 		local v = cam.CFrame.LookVector * Vector3.new(1, 0, 1)
 		v = v.Magnitude > 0.1 and v.Unit or cf0.LookVector -- siempre de cara a la cámara, con el centro claro detrás de él
 		luzPared.CFrame = CFrame.lookAlong(root.Position + v * 9 + Vector3.new(0, 12, 0), v)
 		luzSuelo.CFrame = CFrame.lookAlong(Vector3.new(root.Position.X, root.Position.Y - 2.95, root.Position.Z) - v * 20, v)
+		-- al entrar, la luz se abre desde el centro; luego late con cada palabra del título
+		local abre, p = smooth((seg - 15.3) / 0.8), latido(seg)
+		luzPared.Color = colSombra:Lerp(Color3.new(), 0.75):Lerp(colBase, abre):Lerp(colClaro, 0.5 * p)
+		luzSuelo.Color = luzPared.Color
+		centro.Size = UDim2.fromScale((0.05 + 0.19 * abre) * (1 + 0.35 * p), 1)
+		centro.BackgroundColor3 = colClaro:Lerp(Color3.new(1, 1, 1), 0.6 * p)
+		for _, f in ipairs(sombras) do f.BackgroundTransparency = 1 - abre end
+		for _, r in ipairs(rayas) do
+			r[1].Position = UDim2.fromScale(r[2], 0.78 - 0.6 * ((seg * r[3] + r[4]) % 1))
+			r[1].BackgroundTransparency = 1 - abre * 0.9
+		end
 		for n, c in ipairs(columnas) do -- las columnas de luz ondulan como llamas lentas
 			c[1].Position = UDim2.fromScale(c[2] + 0.006 * math.sin(seg * (1.1 + n * 0.23) + n * 2), 0)
 			c[1].Size = UDim2.fromScale(c[3] * (1 + 0.28 * math.sin(seg * (2.1 + n * 0.37) + n)), 1)
+			c[1].BackgroundTransparency = 1 - abre * abre
 		end
 	end
 	-- fotograma de impacto: la figura en negro sobre blanco y luego en blanco sobre negro
@@ -955,6 +1029,12 @@ local function startCinema(char, root, rec, total)
 		end
 		local frozen = workspace:GetAttribute("SSJCinemaFreeze") -- solo para pruebas: congela la camara en ese segundo
 		if typeof(frozen) == "number" then el = frozen end
+		if el > total and root.Parent and rec.folder.Parent then -- vuelta al juego: una onda barre el suelo
+			local suelo = groundPos(root, char)
+			VFX.spawnExpandingRing(rec.folder, suelo + Vector3.new(0, 0.2, 0), Vector3.new(0, 1, 0), 0, 42, 0.8, useForm(char).main)
+			Extras.dustRing(rec.folder, suelo, 20)
+			Camera.Shake(0.5, 0.3, 1.4)
+		end
 		if (el > total and typeof(frozen) ~= "number") or not char.Parent or not root.Parent or active[char] ~= rec then
 			stop()
 			return
@@ -966,7 +1046,7 @@ local function startCinema(char, root, rec, total)
 			endGui.ResetOnSpawn = false
 			endGui.DisplayOrder = 60
 			endFade = Instance.new("Frame")
-			endFade.BackgroundColor3 = Color3.new(0, 0, 0)
+			endFade.BackgroundColor3 = useForm(char).shift(Color3.fromRGB(255, 247, 205)) -- la luz lo llena todo y de ahí se vuelve al juego
 			endFade.BorderSizePixel = 0
 			endFade.BackgroundTransparency = 1
 			endFade.Size = UDim2.new(1, 0, 1, 0)
@@ -1022,7 +1102,7 @@ local function startCinema(char, root, rec, total)
 		if idx == 6 then amp = 0.02 + 0.10 * a
 		elseif idx == 7 then amp = 0.5 * (1 - a) + 0.03
 		elseif idx == 8 then amp = 0.05
-		elseif idx >= 10 then amp = 0.008 end
+		elseif idx >= 10 then amp = 0.008 + 0.16 * latido(el) end
 		char:SetAttribute("AuraDim", (idx == 9 or idx == 10) or nil) -- en el primer plano de la cara se atenua el aura
 		-- plano final: titulo de cine en tres tiempos: "SUPER" ... "SAIYAJIN" ... y todo junto con un destello
 		if idx == 10 and el >= 16.9 and not titleDone and bars then
@@ -1261,6 +1341,9 @@ local function startCinema(char, root, rec, total)
 		fondoDorado(idx == 10 and el or nil)
 		if idx == 10 and not entroDorado then
 			entroDorado = true
+			for _, d in ipairs(rec.folder:GetDescendants()) do -- focos que quedan del estallido, dentro del cuerpo
+				if d:IsA("PointLight") then d.Enabled = false end
+			end
 			Extras.screenFlash(useForm(char).shift(Color3.fromRGB(255, 248, 190)), 0.35, 0.02, 0.5)
 		end
 		impacto(el >= 9.92 and el < 10.05 and (el < 9.985 and 1 or 2) or nil)
@@ -1285,8 +1368,9 @@ local function startCinema(char, root, rec, total)
 		relleno.Brightness = ((tension and 0.35 or idx == 9 and 0.9 or 0.35) + 0.6 * golpe) * (1 - 0.4 * noche)
 		if idx == 10 then -- envuelto en luz: el resplandor le muerde los bordes y la espalda queda en penumbra
 			contraP.Position = root.Position - haciaCam * 4 + Vector3.new(0, 2.5, 0)
-			contra.Brightness, relleno.Brightness = 1.6, 0.45
-			Lighting.Brightness, Lighting.OutdoorAmbient = 0.35, Color3.new(0.4, 0.4, 0.3) -- sin sol en la espalda: nítido y más oscuro que el fondo
+			contra.Brightness, relleno.Brightness = 0, 0 -- casi sin focos: con calidad gráfica baja (celular) atraviesan el cuerpo y lo queman
+			if rec.glow and rec.glow.Parent then rec.glow.Enabled = false end
+			Lighting.Brightness, Lighting.OutdoorAmbient = 0.35, Color3.new(0.62, 0.6, 0.46) -- sin sol en la espalda: nítido y más oscuro que el fondo
 		end
 		-- desenfoque de fondo en los primeros planos (cara)
 		local closeUp = (idx == 2 or idx == 6 or idx == 9)
@@ -1494,6 +1578,25 @@ function Transform.Play(char, root, kind, onFlash)
 				VFX.spawnExpandingRing(folder, floor + Vector3.new(0, 0.2, 0), Vector3.new(0, 1, 0), 0, 9 + i * 5, 0.5, color)
 				playBoltSound()
 				if isMe then Camera.Shake(0.35, 0.2 + 0.1 * i, 1.3) end
+			end)
+		end
+		for i, t in ipairs({0.8, 1.7, 2.9, 5.1}) do -- el horizonte truena desde el primer plano
+			task.delay(t, function()
+				if not (root.Parent and folder.Parent and active[char] == rec) then return end
+				useForm(char)
+				relampago(folder, root, color)
+				if i ~= 2 then task.wait(0.09) if folder.Parent then relampago(folder, root, color) end end
+				if i == 1 then playBoltSound() end
+			end)
+		end
+		for i, t in ipairs({0.12, 0.4, 0.8}) do -- tras el estallido, tres ondas barren el suelo y caen rayos
+			task.delay(cfg.gather + t, function()
+				if not (root.Parent and folder.Parent and active[char] == rec) then return end
+				useForm(char)
+				VFX.spawnExpandingRing(folder, floor + Vector3.new(0, 0.25, 0), Vector3.new(0, 1, 0), 0, 26 + 18 * i, 0.7 + 0.15 * i, color)
+				relampago(folder, root, color)
+				relampago(folder, root, color)
+				if i == 1 then Extras.dustRing(folder, floor, 30) end
 			end)
 		end
 		task.delay(8.4, function() -- hundido: el suelo se raja bajo los pies
