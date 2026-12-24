@@ -1,0 +1,8 @@
+node_modules/
+clave.txt
+.env
+registro.txt
+saludados.json
+tickets.json
+*.blend1
+*.lock

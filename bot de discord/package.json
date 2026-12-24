@@ -1,0 +1,15 @@
+{
+  "name": "shenlong-pruebasdb",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bot Shenlong del servidor PRUEBASDB",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "tarjeta": "node index.js tarjeta"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "discord.js": "^14.29.0"
+  }
+}
