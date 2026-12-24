@@ -12,3 +12,4 @@ En *como se hicieron* están los programas de Baku que las generan; los de *carg
 - **caminar y correr**: quieto, caminar, trotar y correr. Hecho con Baku; el script esta en `como se hicieron\caminar y correr.js`.
 - **recibir golpes y guardia**: golpe en la cara, estómago, gancho, espalda, salir lanzado, guardia quieta y caminando, y bloqueo. Hecha con Baku y sacada de Blender con el plugin RBX Animation Importer.
 - **kamehameha nuevo**: la versión que usa el juego. Abre los brazos en círculo, junta las palmas, se retuerce hasta la cadera, zancada y disparo, aguanta el rayo y respira.
+- **transformacion super saiyajin**: la primera transformación, inspirada en la de Goku en la saga de Freezer. Aguanta la rabia con los puños abajo, se encoge, estalla gritando y termina de espaldas, mirando por encima del hombro, en la luz dorada.

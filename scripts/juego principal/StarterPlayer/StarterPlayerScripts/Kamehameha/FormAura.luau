@@ -639,7 +639,7 @@ function FormAura.Start(char, root, kind)
 		end
 
 		-- Latido de luces
-		lightLow.Brightness = (p.lightLo + (p.lightHi - p.lightLo) * k + (p.soft and 0.25 or 0.8) * pulseK) * dim * (1 + 2.6 * (game:GetService("Lighting"):GetAttribute("Noche") or 0)) -- de noche el aura ilumina alrededor
+		lightLow.Brightness = (p.lightLo + (p.lightHi - p.lightLo) * k + (p.soft and 0.25 or 0.8) * pulseK) * dim * (1 + (char:GetAttribute("EnEscena") and 0 or 2.6) * (game:GetService("Lighting"):GetAttribute("Noche") or 0)) -- de noche el aura ilumina alrededor
 		lightHigh.Brightness = (p.lightLo * 0.6 + (p.lightHi * 0.35) * k) * dim
 
 		-- Pilar vertical que respira

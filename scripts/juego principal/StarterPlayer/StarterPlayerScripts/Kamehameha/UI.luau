@@ -121,7 +121,7 @@ cooldownLabel.Text                   = "[Q] Kamehameha"
 cooldownLabel.TextColor3             = Color3.new(0.5,0.85,1)
 cooldownLabel.TextScaled             = true
 cooldownLabel.Font                   = Enum.Font.GothamBold
-cooldownLabel.Parent                 = screenGui
+-- (sin Parent: el letrero "[Q] Kamehameha" ya no se muestra; el enfriamiento sale en la barra de habilidades)
 
 local barConn, cdConn, gradConn, strokeConn
 local maxShown = false

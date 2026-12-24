@@ -207,6 +207,7 @@ local function ponerBoca(character)
 		d.Transparency = 0
 	end
 end
+Pose.boca = ponerBoca
 
 local function playR6(character, m, chargeTime)
 	local unclaim = Poses.claim(character)

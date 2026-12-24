@@ -159,6 +159,15 @@ RunService.Heartbeat:Connect(function(dt)
 		v.tint = v.tint:Lerp(rgb(224, 233, 246), 0.8 * w)
 		v.haze += 1.2 * w
 	end
+	-- alguien cerca se transforma: tormenta que se apaga con la distancia (la pone Kamehameha.Transform)
+	local tor = Lighting:GetAttribute("TormentaSSJ") or 0
+	if tor > 0 then
+		local oro = Lighting:GetAttribute("TormentaOro") or 0
+		v.bright *= 1 - (0.62 - 0.35 * v.night) * tor
+		v.out = v.out:Lerp(Color3.new(0.3, 0.34, 0.46):Lerp(Color3.new(0.5, 0.42, 0.28), oro), 0.75 * tor)
+		v.cloud = v.cloud:Lerp(Color3.new(0.2, 0.23, 0.32):Lerp(Color3.new(0.5, 0.4, 0.22), oro), 0.95 * tor)
+		w = math.max(w, tor)
+	end
 	local k = first and 1 or math.min(1, step * 1.4) -- se acerca sin saltos
 	first = false
 	local gap = (v.clock % 24 - Lighting.ClockTime + 12) % 24 - 12
