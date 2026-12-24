@@ -1,4 +1,4 @@
-// Bot Shenlong de PRUEBASDB: tarjeta de llegada, verificación con pregunta y roles que elige cada quien.
+// Bot Shenlong de R&C Studios (juego ShenKai DB): tarjeta de llegada, verificación con pregunta y roles que elige cada quien.
 // La clave NUNCA va aquí: se lee de la variable DISCORD_TOKEN o de su archivo privado.
 const fs = require('fs');
 const os = require('os');

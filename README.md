@@ -1,6 +1,8 @@
-# PRUEBAS DB
+![ShenKai DB](arte/interfaz/shenkai_banner.jpg)
 
-Juego de Roblox inspirado en Dragon Ball, en desarrollo. Aquí está todo el proyecto, separado por carpetas.
+# ShenKai DB
+
+Juego de Roblox inspirado en Dragon Ball, en desarrollo, hecho por **R&C Studios**. Aquí está todo el proyecto, separado por carpetas.
 
 | Carpeta | Qué hay |
 |---|---|
