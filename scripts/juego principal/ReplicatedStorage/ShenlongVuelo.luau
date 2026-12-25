@@ -8,13 +8,13 @@ La cabeza va delante y el cuerpo pasa por donde pasó ella, ondulando: así serp
   d.mover(dt, ojo)   cada fotograma
 ]]
 local parts = game:GetService("ReplicatedStorage"):WaitForChild("DragonDeseos")
+local Huesos = require(game:GetService("ReplicatedStorage"):WaitForChild("ShenlongHuesos"))
 local V, CFA = Vector3.new, CFrame.Angles
 local HUESOS, SECCIONES, CUELLO = 15, 4, 6
 local N = HUESOS * SECCIONES
 local OLA, ALTO_OLA = 46, 4.6 -- largo y alto de cada onda, a escala 0,3
 local LUZ = Color3.new(0.2, 1, 0.34)
 local GIRO = CFA(0, math.pi, 0) -- así vienen orientados los huesos desde Blender
-local ABIERTA = 0.42 -- la malla está esculpida con la boca abierta estos radianes
 
 local Vuelo = {}
 Vuelo.modelos = parts
@@ -22,7 +22,7 @@ function Vuelo.crear(carpeta, base, E, puntos, parada)
 	-- ═════ Camino: curva suave por los puntos, medida cada poco para ir a velocidad pareja
 	local P, L = {}, {0}
 	local function punto(i) return puntos[math.clamp(i, 1, #puntos)] end
-	local d = {s = 0, nado = 1, mira = 0, boca = 0, base = 0, fin = 0, fase = 0, abre = 0, t = 0, fuerza = 0, salida = -10, tarda = 1}
+	local d = {s = 0, nado = 1, mira = 0, boca = 0, base = 0, fin = 0, fase = 0, rapidez = 0, t = 0, fuerza = 0, salida = -10, tarda = 1}
 	for i = 1, #puntos - 1 do
 		local a, b, c, e = punto(i - 1), punto(i), punto(i + 1), punto(i + 2)
 		for k = 0, 23 do
@@ -73,7 +73,8 @@ function Vuelo.crear(carpeta, base, E, puntos, parada)
 		if pieles[n] then pieles[n].EmissiveTint = LUZ end
 	end
 	local cabeza, boca = molde("Cabeza"), molde("Boca")
-	local quijada, crin, pielCabeza = cabeza.Craneo.Raiz.Quijada, cabeza.Craneo.Raiz.Crin, cabeza.Craneo:FindFirstChildOfClass("SurfaceAppearance")
+	local rig = Huesos.nuevo(cabeza, boca, E)
+	local pielCabeza = cabeza.Craneo:FindFirstChildOfClass("SurfaceAppearance")
 	if pielCabeza then pielCabeza.EmissiveTint = LUZ end
 	for _, o in ipairs(cabeza:GetChildren()) do if o.Name == "Ojo" then o.Material, o.Color = Enum.Material.Neon, Color3.fromRGB(226, 40, 30) end end
 	for _, x in ipairs({1, -1}) do
@@ -81,7 +82,7 @@ function Vuelo.crear(carpeta, base, E, puntos, parada)
 		local h = {}
 		for j = 0, 10 do h[j] = p.Raiz["H" .. j] end
 		bigotes[#bigotes + 1] = {p = p, h = h, x = x}
-		for _, hueso in ipairs({6, 32}) do patas[#patas + 1] = {m = molde(x > 0 and "PataD" or "PataI"), i = hueso, x = x} end
+		for _, hueso in ipairs({6, 32}) do patas[#patas + 1] = {rig = Huesos.pata(molde(x > 0 and "PataD" or "PataI"), x, E), i = hueso, x = x} end
 	end
 	local farol = Instance.new("Part") -- luz delante de la cara
 	farol.Name, farol.Anchored, farol.CanCollide, farol.CanQuery, farol.CanTouch, farol.Transparency, farol.Size = "LuzCara", true, false, false, false, 1, Vector3.one * 0.2
@@ -90,7 +91,7 @@ function Vuelo.crear(carpeta, base, E, puntos, parada)
 	farol.Parent = model
 	model.Parent = carpeta
 
-	local NUCA, QUIJADA, CRIN, PASO = CFrame.new(0, -1.2 * E, 13 * E), V(0, -1.2, 9.4) * E, V(0, -1.2, 11) * E, 8 * E
+	local NUCA, PASO = CFrame.new(0, -1.2 * E, 13 * E), 8 * E
 	local function marco(p, atras, lomo) return CFrame.fromMatrix(p, lomo:Cross(atras).Unit, lomo, atras) end
 	function d.pulso(fuerza, tarda) d.salida, d.fuerza, d.tarda = d.t, fuerza or 1, tarda or 0.9 end
 	function d.mover(dt, ojo)
@@ -98,7 +99,8 @@ function Vuelo.crear(carpeta, base, E, puntos, parada)
 		d.t += dt
 		local t = d.t
 		d.fase += dt * (0.9 + 1.6 * d.nado)
-		d.abre += (d.boca - d.abre) * (1 - math.exp(-8 * dt))
+		if dt > 0 then d.rapidez += (math.abs(d.s - (d.sAntes or d.s)) / dt / E - d.rapidez) * (1 - math.exp(-6 * dt)) end
+		d.sAntes = d.s
 		-- cabeza: mira hacia donde va, y al plantarse, a ti
 		local fuerza = 0.22 + 0.78 * d.nado
 		local hp = curva(d.s, fuerza * 0.55)
@@ -108,13 +110,10 @@ function Vuelo.crear(carpeta, base, E, puntos, parada)
 		local look = va:Lerp((ojo - hp).Unit, m).Unit
 		if math.abs(look.Y) > 0.97 then look = (look + lado * 0.3).Unit end
 		local h = CFrame.lookAt(hp, hp + look) * CFA(math.sin(t * 0.8) * 0.04, math.sin(t * 0.55) * 0.14 * m, math.sin(t * 0.7) * 0.06 + math.sin(d.fase) * 0.12 * d.nado)
-		if d.abre > 0.5 then h *= CFA(math.noise(t * 14, 3) * 0.06, math.noise(t * 14, 8) * 0.07, math.noise(t * 11, 5) * 0.05) end
+		local ruge = math.clamp((rig.boca - 0.4) / 0.6, 0, 1)
+		h *= CFA(math.sin(t * 41) * 0.012 * ruge, math.sin(t * 33 + 1) * 0.016 * ruge, math.sin(t * 27 + 2) * 0.014 * ruge) -- vibra al rugir
 		d.cabeza = h
-		cabeza:PivotTo(h)
-		crin.CFrame = CFrame.new(CRIN) * CFA(math.sin(t * 2.1) * 0.04 - d.abre * 0.1, math.sin(t * 1.6) * 0.05, 0) * GIRO
-		local muerde = CFrame.new(QUIJADA) * CFA(ABIERTA - (0.06 + 0.03 * math.sin(t * 1.4) + d.abre * 0.5), 0, 0)
-		quijada.CFrame = muerde * GIRO
-		boca:PivotTo(h * muerde * CFrame.new(-QUIJADA)) -- dientes de abajo y lengua
+		rig:cara(h, t, dt, d.boca, d.rapidez) -- mandíbula, lengua, melena y cejas
 		farol.Position = hp + look * 30 * E + V(0, 14 * E, 0)
 		-- cuerpo
 		local nuca = h * NUCA
@@ -155,22 +154,9 @@ function Vuelo.crear(carpeta, base, E, puntos, parada)
 		end
 		-- patas: volando reman; quieto cuelgan con las garras abiertas
 		for _, c in ipairs(patas) do
-			local mece = math.sin(t * 1.1 + c.i + c.x) * 0.14 * (1 - d.nado)
-			local rema = math.sin(d.fase * 1.3 + c.i + c.x * 1.4) * 0.5 * d.nado
-			c.m:PivotTo(fr[c.i] * CFrame.new(c.x * 4.6 * E, -1.6 * E, 0) * CFA(0.25 + mece - 0.8 * d.nado + rema + 0.5 * d.abre, c.x * (0.1 - 0.35 * d.abre), c.x * (0.2 + mece * 0.5 + 0.42 * d.abre)))
+			Huesos.moverPata(c.rig, fr[c.i] * Huesos.hombro(c.x, E), t, dt, d.nado, rig.boca * (c.i < 20 and 1 or 0.45), d.fase * 1.15, c.i * 0.7 + c.x * 1.2)
 		end
-		for _, b in ipairs(bigotes) do -- hacia delante y luego hacia atrás, ondeando
-			local p = V(3.7 * b.x, -3.3, -18.9) * E
-			b.p.CFrame = h
-			for j = 0, 10 do
-				local k = j / 10
-				local e = math.min(1, k * (2.2 + 2 * d.nado))
-				local dir = V(b.x * (0.95 - 0.5 * e + 0.35 * math.sin(t * 1.7 - j * 0.6 + b.x) * k), -0.05 - 0.35 * e * (1 - d.nado) + 0.5 * math.sin(t * (1.3 + 3 * d.nado) - j * 0.55) * k, -0.55 + (1.35 + 0.5 * d.nado) * e).Unit
-				local der = Vector3.yAxis:Cross(dir).Unit
-				b.h[j].CFrame = CFrame.fromMatrix(p, der, dir:Cross(der), dir) * GIRO
-				p += dir * 6.5 * E
-			end
-		end
+		for _, b in ipairs(bigotes) do rig:bigote(b, b.x, h, t, dt, d.nado) end
 		-- escamas encendidas
 		local ola = (t - d.salida) / d.tarda
 		for n, piel in pairs(pieles) do piel.EmissiveStrength = 2.5 * math.max(d.base, math.exp(-((n / 4.5 - ola) / 0.3) ^ 2) * d.fuerza) end

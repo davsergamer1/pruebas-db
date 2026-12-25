@@ -5,7 +5,7 @@ La aparición de Shenlong, que ven todos los del servidor:
   elige    -> (solo quien invoca) tarjetas con los tres deseos
   concede  -> los ojos arden, el dragón se deshace en luz, las esferas salen volando y vuelve el día
 El cuerpo son cuatro mallas con huesos (DragonDeseos.Cuerpo1-4) que siguen una curva calculada en cada fotograma: por eso ondula sin costuras.
-La cabeza es una sola malla con huesos (Base, Quijada, Crin). El modelo sale de Blender (arte/shenlong y ozaru/shenlong roblox). Solo es imagen y sonido: el deseo lo da el servidor (EsferasDragon).
+La cabeza, la lengua y las patas llevan huesos: los mueve ShenlongHuesos. El modelo sale de Blender (arte/shenlong y ozaru/shenlong roblox). Solo es imagen y sonido: el deseo lo da el servidor (EsferasDragon).
 ]]
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
@@ -18,6 +18,7 @@ local player = Players.LocalPlayer
 local remotes = RS:WaitForChild("KamehamehaRemotes")
 local show, wish = remotes:WaitForChild("DragonShow"), remotes:WaitForChild("Deseo")
 local parts = RS:WaitForChild("DragonDeseos")
+local Huesos = require(RS:WaitForChild("ShenlongHuesos"))
 local altar = workspace:WaitForChild("Mapa"):WaitForChild("AltarEsferas", 1e6)
 local CFG = require(RS:WaitForChild("KamehamehaConfig"))
 local mult = CFG.MULT -- sigue al modo de gráficos
@@ -147,14 +148,12 @@ end
 -- ═════ Dragón ═════
 local PASO, HUESOS, SECCIONES = 8, 15, 4 -- studs entre huesos, tramos por malla, mallas
 local NUCA = CFrame.new(0, -1.2, 13) -- dónde empieza el cuerpo respecto a la cabeza
-local QUIJADA, CRIN = Vector3.new(0, -1.2, 9.4), Vector3.new(0, -1.2, 11) -- bisagra de la mandíbula y raíz de la melena
-local ABIERTA = 0.42 -- la malla está esculpida con la boca abierta estos radianes
 local GIRO = CFrame.Angles(0, math.pi, 0) -- así vienen orientados los huesos desde Blender
 local PARPADO, RUBI, FUEGO = Color3.fromRGB(62, 142, 20), Color3.fromRGB(226, 40, 30), Color3.fromRGB(242, 100, 48)
 local CUELLO = 8 -- huesos que unen la cabeza con la curva
 local function buildDragon(folder)
 	local model = make("Model", {Name = "Shenlong"}, folder)
-	local d = {model = model, cuerpo = {}, patas = {}, bigotes = {}, boca = 0, lanza = 0, vl = 0, meta = 0, vuela = 0, abre = 0, tAntes = 0, partes = {}}
+	local d = {model = model, cuerpo = {}, patas = {}, bigotes = {}, boca = 0, lanza = 0, vl = 0, meta = 0, vuela = 0, tAntes = 0, rapidez = 0, ladeo = 0, vLadeo = 0, vMira = Vector3.zero, tiron = table.create(HUESOS * SECCIONES, 0), partes = {}}
 	for n = 1, SECCIONES do
 		local p = parts["Cuerpo" .. n]:Clone()
 		local h = {}
@@ -164,7 +163,7 @@ local function buildDragon(folder)
 	end
 	d.head, d.jaw = parts.Cabeza:Clone(), parts.Boca:Clone()
 	d.head.Parent, d.jaw.Parent = model, model
-	d.quijada, d.crin = d.head.Craneo.Raiz.Quijada, d.head.Craneo.Raiz.Crin
+	d.rig = Huesos.nuevo(d.head, d.jaw, 1)
 	d.mirada = make("Color3Value", {Name = "Mirada", Value = RUBI}, model) -- color de los ojos abiertos
 	d.cerrado = 1
 	d.ojos = {}
@@ -180,11 +179,12 @@ local function buildDragon(folder)
 		for j = 0, 10 do h[j] = p.Raiz["H" .. j] end
 		p.Parent = model
 		d.bigotes[#d.bigotes + 1] = {p = p, h = h, x = x}
-		for _, hueso in ipairs({5, 33}) do
+		for _, hueso in ipairs({6, 33}) do
 			local pata = parts[x > 0 and "PataD" or "PataI"]:Clone()
-			if hueso > 20 then pata:ScaleTo(0.85) end
+			local e = hueso > 20 and 0.85 or 1 -- las traseras, algo menores
+			if e ~= 1 then pata:ScaleTo(e) end
 			pata.Parent = model
-			d.patas[#d.patas + 1] = {m = pata, i = hueso, x = x}
+			d.patas[#d.patas + 1] = {m = pata, i = hueso, x = x, rig = Huesos.pata(pata, x, e)}
 		end
 	end
 	-- vaho de la nariz
@@ -256,7 +256,8 @@ local function poseDragon(d, s, t)
 	end
 	local suelta = 1 - math.exp(-2.6 * dt)
 	d.vuela += ((d.enVuelo and 1 or 0) - d.vuela) * suelta
-	d.abre += (d.boca - d.abre) * (1 - math.exp(-7 * dt))
+	if dt > 0 then d.rapidez += (math.min(math.abs(s - (d.sAntes or s)) / dt, 400) - d.rapidez) * (1 - math.exp(-6 * dt)) end
+	d.sAntes = s
 	nado = 0.14 + 0.86 * d.vuela
 	-- cabeza
 	local u = uAt(s)
@@ -266,15 +267,26 @@ local function poseDragon(d, s, t)
 	local calm = math.clamp((u - 0.8) / 0.2, 0, 1) * (1 - sale)
 	calm = calm * calm * (3 - 2 * calm)
 	hp += (RIGHT * math.sin(t * 0.62) * 6 + Vector3.yAxis * math.sin(t * 1.24) * 2.4 + FRONT * math.sin(t * 0.43) * 3.5) * calm -- se mece en ocho
-	local look = ahead:Lerp((FRONT - Vector3.yAxis * (0.62 - 0.4 * d.boca)).Unit, calm).Unit
+	local look = ahead:Lerp((FRONT - Vector3.yAxis * (0.62 - 0.4 * d.rig.boca)).Unit, calm).Unit
 	if math.abs(look.Y) > 0.97 then look = (look + FRONT * 0.3).Unit end
+	d.mira = d.mira or look
+	for _ = 1, 2 do -- la mirada llega con inercia y la cabeza se inclina en las curvas
+		d.vMira += ((look - d.mira) * 90 - d.vMira * 15) * dt / 2
+		d.mira += d.vMira * dt / 2
+	end
+	look = d.mira.Unit
+	local gira = math.clamp(-d.vMira:Dot(look:Cross(Vector3.yAxis).Unit) * 0.42, -0.6, 0.6)
+	for _ = 1, 2 do
+		d.vLadeo += ((gira - d.ladeo) * 40 - d.vLadeo * 9) * dt / 2
+		d.ladeo += d.vLadeo * dt / 2
+	end
 	d.baseCF = CFrame.lookAt(hp, hp + look) -- sin impulso ni temblor: la cámara se guía por esta
 	hp += look * d.lanza + Vector3.yAxis * math.max(0, -d.lanza) * 0.35
-	local h = CFrame.lookAt(hp, hp + look) * CFrame.Angles(math.sin(t * 0.8) * 0.04 - math.clamp(d.lanza, -14, 9) * 0.021, math.sin(t * 0.55) * 0.12 * calm, math.sin(t * 0.7) * 0.05 - math.cos(t * 0.62) * 0.1 * calm)
-	if d.boca > 0.5 then h *= CFrame.Angles(math.noise(t * 14, 3) * 0.06, math.noise(t * 14, 8) * 0.07, math.noise(t * 11, 5) * 0.05) end
+	local h = CFrame.lookAt(hp, hp + look) * CFrame.Angles(math.sin(t * 0.8) * 0.04 - math.clamp(d.lanza, -14, 9) * 0.021, math.sin(t * 0.55) * 0.12 * calm, math.sin(t * 0.7) * 0.05 - math.cos(t * 0.62) * 0.1 * calm + d.ladeo)
+	local ruge = math.clamp((d.rig.boca - 0.4) / 0.6, 0, 1)
+	h *= CFrame.Angles(math.sin(t * 41) * 0.012 * ruge, math.sin(t * 33 + 1) * 0.016 * ruge, math.sin(t * 27 + 2) * 0.014 * ruge) -- vibra al rugir
 	d.headCF = h
-	d.head:PivotTo(h)
-	d.crin.CFrame = CFrame.new(CRIN) * CFrame.Angles(math.sin(t * 2.1) * 0.035 - d.abre * 0.1 + math.noise(t * 9, 2) * 0.09 * d.abre, math.sin(t * 1.6) * 0.045, 0) * GIRO -- la crin reacciona
+	d.rig:cara(h, t, dt, d.boca, d.rapidez) -- mandíbula, lengua, melena y cejas
 	local cierra = (not d.despierto or t % 4.3 < 0.13) and 1 or 0 -- duerme hasta que abre los ojos; luego parpadea
 	d.cerrado += (cierra - d.cerrado) * (1 - math.exp(-(d.despierto and t % 4.3 < 0.4 and 30 or 6) * dt))
 	local luz = d.nivel and d.nivel > 0.5 and not d.despierto
@@ -282,16 +294,15 @@ local function poseDragon(d, s, t)
 		o.Color = d.mirada.Value:Lerp(luz and Color3.fromRGB(255, 176, 84) or PARPADO, d.cerrado)
 		o.Material = (luz or d.cerrado < 0.5) and Enum.Material.Neon or Enum.Material.SmoothPlastic
 	end
-	local muerde = CFrame.new(QUIJADA) * CFrame.Angles(ABIERTA - (0.05 + 0.025 * math.sin(t * 1.4) + d.boca * 0.5), 0, 0)
-	d.quijada.CFrame = muerde * GIRO
-	d.jaw:PivotTo(h * muerde * CFrame.new(-QUIJADA)) -- dientes de abajo y lengua
 	d.lamp.Position = hp + look * 34 + Vector3.new(0, 10, 0) + h.RightVector * 14
 	d.contra.Position = hp - look * 6 + Vector3.new(0, 20, 0) - h.RightVector * 16
 
-	-- cuerpo: puntos, y luego un lomo que no da vueltas bruscas
+	-- cuerpo: puntos, y luego un lomo que no da vueltas bruscas. El tirón de la cabeza baja por el cuello como un latigazo
 	local nuca = h * NUCA
 	local n = HUESOS * SECCIONES
 	local pts, fr = {}, {}
+	local tiron, sigue = d.tiron, 1 - math.exp(-34 * dt)
+	for i = n, 1, -1 do tiron[i] += ((i > 1 and tiron[i - 1] or d.lanza) - tiron[i]) * sigue end
 	local s1 = s - 13
 	local jp, jt = enCurva(s1 - CUELLO * PASO, t), nil
 	jt = (enCurva(s1 - CUELLO * PASO + 2, t) - enCurva(s1 - CUELLO * PASO - 2, t)).Unit
@@ -304,6 +315,10 @@ local function poseDragon(d, s, t)
 			pts[i] = p0 * q ^ 3 + c1 * 3 * q * q * k + c2 * 3 * q * k * k + jp * k ^ 3
 		else
 			pts[i] = enCurva(s1 - i * PASO, t)
+		end
+		if i > 0 then
+			local f = math.min(1, i / 5) * math.exp(-i / 16) * tiron[i]
+			pts[i] += look * f * 0.55 + Vector3.yAxis * (math.sin(t * 24 - i * 0.8) * 0.3 * ruge * math.min(1, i / 4) * math.exp(-i / 12) - f * 0.35)
 		end
 	end
 	local lomo = nuca.UpVector
@@ -329,25 +344,9 @@ local function poseDragon(d, s, t)
 	for _, j in ipairs(d.jirones) do j.p.Position = fr[j.i].Position - FRONT * 24 + Vector3.new(0, 4, 0) end
 	for _, l in ipairs(d.luces) do l.p.Position = fr[l.i].Position + FRONT * 17 + Vector3.new(0, 6, 0) end
 	for _, c in ipairs(d.patas) do
-		local f = fr[c.i]
-		local mece = math.sin(t * 1.1 + c.i + c.x) * 0.14 * (1 - d.vuela)
-		local brazada = math.sin(t * 3.2 + c.i + c.x * 1.4) * 0.42 * d.vuela -- volando las recoge y rema; al rugir las abre
-		c.m:PivotTo(f * CFrame.new(c.x * 4.6, -1.6, 0) * CFrame.Angles(0.25 + mece - 1.25 * d.vuela + brazada + 0.55 * d.abre, c.x * (0.1 - 0.35 * d.abre), c.x * (0.12 + mece * 0.5 + 0.42 * d.abre)))
+		Huesos.moverPata(c.rig, fr[c.i] * Huesos.hombro(c.x), t, dt, d.vuela, d.rig.boca * (c.i < 20 and 1 or 0.45), t * 2.9, c.i * 0.7 + c.x * 1.2) -- volando reman; al rugir se abren
 	end
-	-- bigotes: salen hacia delante y se doblan hacia atrás, ondeando
-	for _, b in ipairs(d.bigotes) do
-		local p = Vector3.new(3.7 * b.x, -3.3, -18.9)
-		local medio = h
-		b.p.CFrame = medio
-		for j = 0, 10 do
-			local k = j / 10
-			local e = math.min(1, k * 2.2)
-			local dir = Vector3.new(b.x * (0.95 - 0.5 * e + 0.35 * math.sin(t * 1.7 - j * 0.6 + b.x) * k), -0.05 - 0.35 * e + 0.5 * math.sin(t * 1.3 - j * 0.55) * k, -0.55 + 1.35 * e).Unit
-			local der = Vector3.yAxis:Cross(dir).Unit
-			b.h[j].CFrame = CFrame.fromMatrix(p, der, dir:Cross(der), dir) * GIRO
-			p += dir * 6.5
-		end
-	end
+	for _, b in ipairs(d.bigotes) do d.rig:bigote(b, b.x, h, t, dt, d.vuela) end
 end
 
 -- qué esfera va en cada hueco (i = 7 es la del centro: la de cuatro). Son de cristal, con las estrellas dentro
@@ -854,7 +853,7 @@ local function start(who)
 			debug.profilebegin("Shenlong")
 			local d = s.dragon
 			local k = math.clamp((os.clock() - s.born) / (T_CARNE + 1.2 - T_NACE), 0, 1)
-			k += math.sin(k * math.pi * 6) * 0.032 * (1 - k) -- avanza a impulsos, como nadando
+			k += math.sin(k * math.pi * 6) * 0.012 * (1 - k) -- avanza a impulsos, como nadando
 			local v = s.vuela and os.clock() - s.vuela or 0
 			local e = 1 - (1 - k) ^ 1.7
 			local quiere = s.boca or 0
