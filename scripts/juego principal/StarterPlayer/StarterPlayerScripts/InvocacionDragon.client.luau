@@ -350,13 +350,9 @@ local function poseDragon(d, s, t)
 	end
 end
 
--- qué esfera va en cada hueco (i = 7 es la del centro: la de cuatro). Las estrellas están en la propia malla
+-- qué esfera va en cada hueco (i = 7 es la del centro: la de cuatro). Son de cristal, con las estrellas dentro
+local nuevaEsfera = require(game:GetService("ReplicatedStorage"):WaitForChild("EsferaCristal"))
 local STARS = {1, 2, 3, 5, 6, 7, 4}
-local function pintaEsfera(b, color) -- con textura el color va en ella; hecha luz, en la pieza
-	local piel = b:FindFirstChildOfClass("SurfaceAppearance")
-	if piel then piel.Color = color end
-	b.Color = color
-end
 local function miraEsfera(b) -- las estrellas siempre de cara a la cámara
 	local p, c = b.Position, workspace.CurrentCamera.CFrame.Position
 	local v = c - p
@@ -688,7 +684,7 @@ local function start(who)
 	for i = 1, 7 do
 		local a = i / 7 * math.pi * 2
 		local p = i == 7 and Vector3.zero or Vector3.new(math.cos(i / 6 * math.pi * 2), 0, math.sin(i / 6 * math.pi * 2)) * 3.7
-		local b = parts.Esferas["Esfera" .. STARS[i]]:Clone()
+		local b = nuevaEsfera(STARS[i])
 		b.Size, b.Position, b.Parent = Vector3.one * 1.9, BASE + p + Vector3.new(0, 7, 0), folder
 		tween(b, 0.5 + i * 0.09, {Position = BASE + p + Vector3.new(0, 0.7, 0)}, Enum.EasingStyle.Bounce)
 		s.balls[i] = b
@@ -850,7 +846,7 @@ local function start(who)
 			-- brillan con su latido: el punto más fuerte del audio está en el 40 %
 			local late = s.coro and s.coro.IsPlaying and 0.5 + 0.5 * math.cos((s.coro.TimePosition / math.max(s.coro.TimeLength, 0.1) - 0.4) * math.pi * 2) or 0.5 + 0.5 * math.sin(t * 5 + i * 0.4)
 			if b.Parent then
-				pintaEsfera(b, b:GetAttribute("Viva") and Color3.fromRGB(255, 120, 10):Lerp(Color3.fromRGB(255, 226, 110), late) or Color3.fromRGB(196, 92, 14))
+				b.Color = b:GetAttribute("Viva") and Color3.fromRGB(249, 142, 57):Lerp(Color3.fromRGB(255, 206, 110), late) or Color3.fromRGB(249, 142, 57)
 				miraEsfera(b)
 			end
 		end
@@ -978,9 +974,8 @@ local function finish(who, id)
 				pos = (o.p0 + Vector3.new(0, 3 * math.sin(toma * math.pi / 2), 0)):Lerp(pos, toma * toma * (3 - 2 * toma))
 				o.cola.Enabled = e > 1.2
 				if o.b.Material ~= Enum.Material.Neon then -- se vuelve luz
-					o.b.Material = Enum.Material.Neon
-					local piel = o.b:FindFirstChildOfClass("SurfaceAppearance")
-					if piel then piel:Destroy() end
+					o.b.Material, o.b.Transparency = Enum.Material.Neon, 0
+					o.b.Estrellas:Destroy()
 				end
 			else -- cada una por su lado, como un cometa que cae en el horizonte
 				local w = e - F_ESTALLA

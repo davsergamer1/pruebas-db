@@ -93,7 +93,7 @@ function Escenario.abrir(nombre)
 		local a = math.rad((n - 4) * 21)
 		local cf = CFrame.new(math.sin(a) * 7.7, alto, math.cos(a) * 7.7)
 		local sitio = pieza(V(1.25, 1.25, 1.25), cf * CFrame.new(0, 0.62, 0), rgb(236, 118, 14), M.Glass, Enum.PartType.Ball)
-		local b = game:GetService("ReplicatedStorage"):WaitForChild("DragonDeseos"):WaitForChild("Esferas"):WaitForChild("Esfera" .. n):Clone() -- las estrellas miran a la cámara
+		local b = require(game:GetService("ReplicatedStorage"):WaitForChild("EsferaCristal"))(n) -- las estrellas miran a la cámara
 		b.Size, b.CFrame, b.CastShadow, b.Parent = sitio.Size, sitio.CFrame, false, sitio.Parent
 		sitio:Destroy()
 		local luz = new("PointLight", {Color = rgb(255, 160, 60), Range = 7, Brightness = 0.9}, b)

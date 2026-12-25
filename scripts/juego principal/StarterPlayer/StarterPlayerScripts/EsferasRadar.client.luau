@@ -30,10 +30,10 @@ local function circle(o) make("UICorner", {CornerRadius = UDim.new(0.5, 0)}, o) 
 local folder = make("Folder", {Name = "MisEsferas"}, workspace)
 local balls = {}
 
-local ESFERAS = RS:WaitForChild("DragonDeseos"):WaitForChild("Esferas") -- mallas con las estrellas esculpidas
+local nuevaEsfera = require(RS:WaitForChild("EsferaCristal")) -- de cristal, con las estrellas dentro
 
 local function newBall(n, pos)
-	local core = ESFERAS:WaitForChild("Esfera" .. n):Clone()
+	local core = nuevaEsfera(n)
 	core.Size, core.Position, core.CastShadow, core.Parent = Vector3.one * 2.8, pos, false, folder
 	make("PointLight", {Color = Color3.fromRGB(255, 180, 60), Range = 16, Brightness = 2.2}, core)
 	make("ParticleEmitter", {Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(Color3.fromRGB(255, 240, 190), Color3.fromRGB(255, 170, 40)),

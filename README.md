@@ -16,3 +16,8 @@ Juego de Roblox inspirado en Dragon Ball, en desarrollo, hecho por **R&C Studios
 | [herramientas](herramientas) | Utilidades del proyecto |
 
 La clave del bot no está aquí y nunca debe subirse.
+
+## Créditos de modelos
+
+- Esferas del dragón: [The Dragon Balls](https://sketchfab.com/3d-models/the-dragon-balls-77baebec10d940f08d09b5f9059d4066), de Anthony Yanez, licencia [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). Cristal y estrellas separados para Roblox.
+- Shenlong: a partir de [Dragon Ball Z SHENLONG](https://sketchfab.com/3d-models/dragon-ball-z-shenlong-ee561e95bd9642f193fd09e8058f6c2f), de placebo_vscure, licencia [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). Modificado: colores, pose, detalles y piezas para animarlo.
