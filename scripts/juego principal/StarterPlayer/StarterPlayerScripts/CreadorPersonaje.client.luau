@@ -206,25 +206,25 @@ local function abrir(datosPrevios, desdeMenu) -- desdeMenu: se abrió desde el m
 		if g:IsA("ScreenGui") and g.Enabled and not g:GetAttribute("Encima") and g.Name ~= "PantallaCarga" and g.Name ~= "TouchGui" then g.Enabled = false apagadas[g] = true end
 	end
 	local nuevas = player.PlayerGui.ChildAdded:Connect(function(g)
-		if g:IsA("ScreenGui") and not g:GetAttribute("Encima") and g.Name ~= "CreadorPersonaje" and g.Name ~= "PantallaCarga" and g.Name ~= "TouchGui" then task.defer(function() if g.Enabled then g.Enabled = false apagadas[g] = true end end) end
+		if g:IsA("ScreenGui") and not g:GetAttribute("Encima") and g.Name ~= "SombraCreador" and g.Name ~= "CreadorPersonaje" and g.Name ~= "PantallaCarga" and g.Name ~= "TouchGui" then task.defer(function() if g.Enabled then g.Enabled = false apagadas[g] = true end end) end
 	end)
 	local tactil = GuiService.TouchControlsEnabled
 	GuiService.TouchControlsEnabled = false
-	local sombra = new("ScreenGui", {Name = "CreadorPersonaje", ResetOnSpawn = false, DisplayOrder = 49, ScreenInsets = Enum.ScreenInsets.None}, player.PlayerGui)
+	local sombra = new("ScreenGui", {Name = "SombraCreador", ResetOnSpawn = false, DisplayOrder = 49, ScreenInsets = Enum.ScreenInsets.None}, player.PlayerGui)
 	for _, l in ipairs({{0, 0, 1, 0.3, 90, 0.25}, {0, 0.8, 1, 0.2, 270, 0.35}}) do
 		local f = new("Frame", {Position = UDim2.fromScale(l[1], l[2]), Size = UDim2.fromScale(l[3], l[4]), BackgroundColor3 = TINTA, BorderSizePixel = 0}, sombra)
 		new("UIGradient", {Rotation = l[5], Transparency = NumberSequence.new(l[6], 1)}, f)
 	end
 	local gui = new("ScreenGui", {Name = "CreadorPersonaje", ResetOnSpawn = false, DisplayOrder = 50, ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets, ClipToDeviceSafeArea = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling}, player.PlayerGui)
-	local lienzo = new("Frame", {BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1)}, gui)
+	local lienzo = new("Frame",{Name="Lienzo",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),BackgroundTransparency=1,Size=UDim2.fromOffset(1500,840)},gui)
 	local escala = new("UIScale", {}, lienzo)
 	local function medir()
 		local s = gui.AbsoluteSize
-		escala.Scale = math.clamp(math.min(s.Y / 700, s.X / 1240), 0.5, 1.7)
-		lienzo.Size = UDim2.fromScale(1 / escala.Scale, 1 / escala.Scale)
+		escala.Scale = math.min(s.Y/840,s.X/1500)
+
 	end
 	medir()
-	local LETRA = escala.Scale < 0.65 and 1.2 or 1 -- en pantallas pequeñas, la letra chica crece
+	local LETRA = 1
 	lienzo.DescendantAdded:Connect(function(o)
 		if LETRA > 1 and (o:IsA("TextLabel") or o:IsA("TextButton")) and o.TextSize <= 24 then o.TextSize = math.round(o.TextSize * LETRA) end
 	end)
@@ -238,9 +238,71 @@ local function abrir(datosPrevios, desdeMenu) -- desdeMenu: se abrió desde el m
 		f.BackgroundColor3, f.BackgroundTransparency, f.BorderSizePixel = TINTA, 0.04, 0
 		return f
 	end
-	Tinta.lomo("izq", {Position = UDim2.new(0, 610, 0.5, 0), Size = UDim2.fromOffset(1000, 1150), ZIndex = 0, Active = true}, lienzo, "humo")
-	local lomoDer = Tinta.lomo("der", {Position = UDim2.new(1, 90, 0.5, 0), Size = UDim2.fromOffset(1000, 1150), ZIndex = 0}, lienzo, "humo")
-	local izq = new("Frame", {Position = UDim2.fromOffset(22, 0), Size = UDim2.new(0, 436, 1, -14), BackgroundTransparency = 1}, lienzo)
+	local function marco(x,y,w,h,texto,trans)
+		local f=panel({Name=texto,Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,h)},lienzo)
+		f.BackgroundTransparency=trans or .04
+		filo(f,ORO,3,0)
+		local banda=new("Frame",{Size=UDim2.new(1,0,0,54),BackgroundColor3=rgb(113,19,42),BorderSizePixel=0},f)
+		filo(banda,ORO,2,0)
+		Tinta.rotula(letra(banda,texto,31,CREMA,0,0,1,54,TITULO,Enum.TextXAlignment.Center))
+		return f
+	end
+	local nav=marco(16,124,250,602,"CREAR PERSONAJE")
+	local ventana=marco(282,124,370,602,"VISTA PREVIA",1)
+	-- Una abertura al escenario 3D. Las cuatro bandas cubren solamente el exterior.
+	local function paisaje()
+		local fondo=new("Frame",{Name="Cielo",Size=UDim2.fromScale(1,1),BackgroundTransparency=1},sombra)
+		local bandas={}
+		for i=1,4 do
+			local f=new("Frame",{BorderSizePixel=0,BackgroundColor3=BLANCO},fondo)
+			local g=new("UIGradient",{Rotation=90,Color=ColorSequence.new({
+				ColorSequenceKeypoint.new(0,rgb(9,57,150)),ColorSequenceKeypoint.new(.38,rgb(22,125,223)),
+				ColorSequenceKeypoint.new(.72,rgb(104,202,248)),ColorSequenceKeypoint.new(1,rgb(18,79,158))})},f)
+			bandas[i]=f
+		end
+		local function ajustar()
+			local p=ventana.AbsolutePosition-fondo.AbsolutePosition
+			local s=ventana.AbsoluteSize
+			local w,h=fondo.AbsoluteSize.X,fondo.AbsoluteSize.Y
+			local function zona(i,x,y,an,al)
+				local f=bandas[i]
+				f.Position=UDim2.fromOffset(x,y)
+				f.Size=UDim2.fromOffset(math.max(0,an),math.max(0,al))
+				if i==2 or i==3 then
+					local function tono(t)
+						local puntos=bandas[1].UIGradient.Color.Keypoints
+						for k=2,#puntos do
+							local a,b=puntos[k-1],puntos[k]
+							if t<=b.Time then return a.Value:Lerp(b.Value,math.clamp((t-a.Time)/(b.Time-a.Time),0,1)) end
+						end
+						return puntos[#puntos].Value
+					end
+					f.UIGradient.Color=ColorSequence.new(tono(y/math.max(1,h)),tono((y+al)/math.max(1,h)))
+				end
+			end
+			zona(1,0,0,p.X,h)
+			zona(2,p.X-1,0,s.X+3,p.Y)
+			zona(3,p.X-1,p.Y+s.Y,s.X+3,h-p.Y-s.Y)
+			zona(4,p.X+s.X,0,w-p.X-s.X,h)
+			
+		end
+		ventana:GetPropertyChangedSignal("AbsolutePosition"):Connect(ajustar)
+		ventana:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajustar)
+		fondo:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajustar)
+		ajustar()
+		local borde=new("Frame",{Position=UDim2.fromOffset(6,6),Size=UDim2.new(1,-12,1,-12),BackgroundTransparency=1},fondo)
+		filo(borde,ORO,4,0)
+	end
+	paisaje()
+	letra(ventana,"Arrastra para girar",20,CREMA,0,563,1,32,TEXTO,Enum.TextXAlignment.Center)
+	local perfil=marco(1120,634,364,92,"NOMBRE")
+	letra(perfil,player.DisplayName,24,CREMA,0,54,1,36,TITULO,Enum.TextXAlignment.Center)
+	local marca=letra(lienzo,"SHENKAI",100,ORO,365,1,.29,112,TITULO,Enum.TextXAlignment.Right)
+	Tinta.rotula(marca)
+	Tinta.rotula(letra(lienzo,"DB",100,rgb(248,62,45),812,1,.15,112,TITULO))
+	esfera(new("Frame",{Position=UDim2.fromOffset(348,13),Size=UDim2.fromOffset(86,86),BackgroundTransparency=1},lienzo),4,2)
+
+	local izq = new("Frame", {Position = UDim2.fromOffset(668, 121), Size = UDim2.new(0, 436, 0, 605), BackgroundTransparency = 1}, lienzo)
 	local titulo = letra(izq, "", 58, CREMA, 16, 4, 0.94, 66, TITULO)
 	local cabecera = new("Frame", {Name="Cabecera", BackgroundColor3=rgb(115,21,45), BorderSizePixel=0, Position=UDim2.fromOffset(0,3), Size=UDim2.new(0,436,0,66), ZIndex=0}, titulo.Parent)
 	new("UIStroke", {Color=ORO, Thickness=2}, cabecera)
@@ -248,7 +310,7 @@ local function abrir(datosPrevios, desdeMenu) -- desdeMenu: se abrió desde el m
 	local pistaTxt = letra(izq, "", 20, GRIS, 2, 74, 1, 26)
 	local caja = panel({Position = UDim2.fromOffset(0, 114), Size = UDim2.new(1, 0, 1, -114)}, izq)
 	caja.BackgroundTransparency = 0.18
-	new("UIStroke", {Color=rgb(156,121,60),Thickness=1},caja) -- el fondo es el lomo de Shenlong
+	new("UIStroke", {Color=ORO,Thickness=2},caja) -- el fondo es el lomo de Shenlong
 	local subs = new("Frame", {Position = UDim2.fromOffset(14, 12), Size = UDim2.new(1, -28, 0, 42), BackgroundTransparency = 1}, caja)
 	new("UIListLayout", {FillDirection = Enum.FillDirection.Horizontal, HorizontalFlex = Enum.UIFlexAlignment.Fill, Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder}, subs)
 	local lista = new("ScrollingFrame", {BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 5, ScrollBarImageColor3 = ORO, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y}, caja)
@@ -257,30 +319,35 @@ local function abrir(datosPrevios, desdeMenu) -- desdeMenu: se abrió desde el m
 	local pie = new("Frame", {AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 14, 1, -12), Size = UDim2.new(1, -28, 0, 0), BackgroundTransparency = 1}, caja)
 
 	-- ═════ Siete esferas: los pasos ═════
-	local barra = new("Frame", {AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -118, 0, 8), Size = UDim2.fromOffset(560, 90), BackgroundTransparency = 1}, lienzo)
+	local barra=new("Frame",{Name="Pasos",BackgroundTransparency=1,Position=UDim2.fromOffset(9,65),Size=UDim2.fromOffset(232,530)},nav)
 	-- Shenlong lleva las siete esferas en el lomo y se enciende según avanzas
-	local dragon = Tinta.carga({AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(-34, 31), Size = UDim2.fromOffset(700, 105), ZIndex = 0}, function() return abierto end, barra)
+	local dragon = Tinta.carga({AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(955, 63), Size = UDim2.fromOffset(515, 88), ZIndex = 0}, function() return abierto end, lienzo)
 	dragon.ojoTam = 30
 	dragon.tono(rgb(150, 158, 154), 1)
 
 	-- ═════ Derecha: ficha de la raza y vista de las transformaciones ═════
-	local ficha = panel({AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -24, 0.5, 22), Size = UDim2.fromOffset(330, 392)}, lienzo)
+	local ficha=panel({Position=UDim2.fromOffset(1120,124),Size=UDim2.fromOffset(364,494)},lienzo)
 	new("UIPadding", {PaddingLeft = UDim.new(0, 20), PaddingRight = UDim.new(0, 18), PaddingTop = UDim.new(0, 12)}, ficha)
 	ficha.BackgroundTransparency = 0.12
-	new("UIStroke", {Color=ORO, Thickness=1.5}, ficha)
+	new("UIStroke", {Color=ORO, Thickness=3}, ficha)
 	new("Frame",{Position=UDim2.fromOffset(-19,-11),Size=UDim2.new(1,36,0,58),BackgroundColor3=rgb(115,21,45),BorderSizePixel=0,ZIndex=0},ficha) -- el fondo es el lomo
 	local nombre = letra(ficha, "", 40, CREMA, 0, 0, 1, 44, TITULO)
 	Tinta.rotula(nombre)
 	local frase = letra(ficha, "", 19, CREMA, 0, 46, 1, 48)
 	local barras = {}
 	for i, n in ipairs({"Fuerza", "Ki", "Aguante", "Velocidad"}) do
-		local y = 104 + (i - 1) * 31
+		local y=113+(i-1)*43
 		letra(ficha, n, 19, CREMA, 0, y, 0, 26).Size = UDim2.fromOffset(92, 26)
-		barras[i] = Tinta.marcas({Position = UDim2.fromOffset(94, y + 1), Size = UDim2.new(1, -94, 0, 25)}, ficha)
+		local celdas={}
+		for j=1,5 do
+			celdas[j]=new("Frame",{Position=UDim2.fromOffset(104+(j-1)*43,y+2),Size=UDim2.fromOffset(36,22),Rotation=0,BackgroundColor3=TINTA3,BorderSizePixel=0},ficha)
+			filo(celdas[j],TINTA,2,0)
+		end
+		barras[i]={pon=function(_,v) for j,c in ipairs(celdas) do c.BackgroundColor3=j<=math.round(v*5) and ORO or TINTA3 end end}
 	end
-	Tinta.rotula(letra(ficha, "VENTAJAS Y DESVENTAJAS", 19, GRIS, 0, 236, 1, 26, TITULO))
+	Tinta.rotula(letra(ficha, "VENTAJAS Y DESVENTAJAS", 19, ORO, 0, 294, 1, 26, TITULO))
 	local rasgos = {}
-	for i = 1, 4 do rasgos[i] = letra(ficha, "", 19, CREMA, 0, 263 + (i - 1) * 28, 1, 27) end
+	for i = 1, 4 do rasgos[i] = letra(ficha, "", 19, CREMA, 0, 330 + (i - 1) * 34, 1, 27) end
 	local function verRaza()
 		local r = razaDe()
 		nombre.Text, frase.Text = (r.nombre:upper():gsub("í", "Í")), r.frase
@@ -294,13 +361,13 @@ local function abrir(datosPrevios, desdeMenu) -- desdeMenu: se abrió desde el m
 			t.TextColor3 = f and f[2] and rgb(150, 200, 104) or rgb(240, 112, 84)
 		end
 	end
-	local transf = panel({AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -24, 0.5, 22), Size = UDim2.fromOffset(292, 486), Visible = false}, lienzo)
+	local transf=panel({Position=UDim2.fromOffset(1120,124),Size=UDim2.fromOffset(364,494),Visible=false},lienzo)
 	transf.BackgroundTransparency = 0.12
-	new("UIStroke", {Color=ORO, Thickness=1.5}, transf)
+	new("UIStroke", {Color=ORO, Thickness=3}, transf)
 	Tinta.rotula(letra(transf, "TRANSFORMACIONES", 26, CREMA, 18, 10, 0.88, 32, TITULO))
 	letra(transf, "Mira cómo se te verá el pelo", 18, GRIS, 18, 40, 1, 24)
 	local cajaF = new("Frame", {Position = UDim2.fromOffset(16, 74), Size = UDim2.new(1, -32, 1, -84), BackgroundTransparency = 1}, transf)
-	new("UIGridLayout", {CellSize = UDim2.fromOffset(125, 124), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder}, cajaF)
+	new("UIGridLayout", {CellSize = UDim2.fromOffset(157, 124), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder}, cajaF)
 
 	-- ═════ Tarjetas y miniaturas ═════
 	local refrescos, turno = {}, 0 -- refrescos: lo que cambia al elegir, sin rehacer la página · turno: cancela miniaturas de páginas ya cerradas
@@ -368,12 +435,12 @@ local function abrir(datosPrevios, desdeMenu) -- desdeMenu: se abrió desde el m
 		b.ClipsDescendants = true
 		local talla = new("UIScale", {}, b)
 		local t = new("TextLabel", {Name = "Texto", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 32), BackgroundTransparency = 1, Text = texto, FontFace = TITULO, TextSize = 19, TextColor3 = CREMA, ZIndex = 4}, b)
-		new("UIStroke", {Color = TINTA, Thickness = 1.4, Transparency = 0.2}, t)
+		local trazo = new("UIStroke", {Color = TINTA, Thickness = 1.4, Transparency = 0.2}, t)
 		local on
 		local function poner()
 			on = elegida()
 			t.TextColor3 = on and TINTA or CREMA
-			t.TextStrokeTransparency = on and 1 or 0.5
+			trazo.Enabled = not on
 			laca.Visible, brasa.ImageColor3 = on, on and ORO or rgb(143, 111, 58)
 		end
 		poner()
@@ -654,9 +721,9 @@ local function abrir(datosPrevios, desdeMenu) -- desdeMenu: se abrió desde el m
 		lista.CanvasPosition = quieto and antes or Vector2.zero
 		pag.pintar()
 		-- derecha
-		ficha.Visible = paso == 1 or paso == 7
+
 		transf.Visible = paso == 3 and razaDe().pelo and not pag.rasgo
-		tw(lomoDer, 0.4, {Position = UDim2.new(1, ficha.Visible and -490 or transf.Visible and -440 or 90, 0.5, 0)}, Enum.EasingStyle.Quint)
+		ficha.Visible = not transf.Visible
 		cartelGui.Enabled = false
 		if transf.Visible then
 			verFormas()
@@ -670,7 +737,8 @@ local function abrir(datosPrevios, desdeMenu) -- desdeMenu: se abrió desde el m
 			local on = i == paso
 			tw(b.bola, 0.25, {Size = UDim2.fromOffset(on and 60 or 42, on and 60 or 42)}, Enum.EasingStyle.Back)
 			b.velo.BackgroundTransparency = (on or visto[i]) and 1 or 0.45
-			b.texto.TextColor3, b.texto.TextSize = on and CREMA or rgb(206, 198, 182), (on and 23 or 19) * LETRA
+			b.texto.TextColor3,b.texto.TextSize=on and TINTA or CREMA,29
+			b.texto.Parent.BackgroundColor3=on and ORO or TINTA2
 			b.halo.Transparency = on and 0 or 1
 		end
 		dragon.pon(paso == 7 and 1 or 0.08 + (paso - 0.5) / 7 * 0.8, 0.5)
@@ -693,32 +761,32 @@ local function abrir(datosPrevios, desdeMenu) -- desdeMenu: se abrió desde el m
 		pintar()
 	end
 	for i, p in ipairs(PASOS) do
-		local b = new("TextButton", {Name = "Paso" .. i, Position = UDim2.fromOffset((i - 1) * 80, 0), Size = UDim2.fromOffset(80, 90), BackgroundTransparency = 1, Text = ""}, barra)
-		local bola = new("Frame", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(40, 31), Size = UDim2.fromOffset(42, 42), BackgroundTransparency = 1}, b)
+		local b=new("TextButton",{Name="Paso"..i,AutoButtonColor=false,Position=UDim2.fromOffset(0,(i-1)*76),Size=UDim2.fromOffset(232,69),BackgroundColor3=TINTA2,BorderSizePixel=0,Text=""},barra)
+		local bola = new("Frame", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(37, 34), Size = UDim2.fromOffset(42, 42), BackgroundTransparency = 1}, b)
 		local cristal = esfera(bola, i, 2)
 		local velo = new("Frame", {Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(16, 14, 24), BorderSizePixel = 0, ZIndex = 6}, bola)
 		redondo(velo)
-		bolas[i] = {bola = bola, velo = velo, halo = filo(cristal, CREMA, 3, 1, true), texto = letra(b, p[1], 20, GRIS, 0, 63, 1, 24, TITULO, Enum.TextXAlignment.Center)}
-		bolas[i].texto.TextStrokeTransparency = 0.45 -- se lee también sobre el fuego
+		bolas[i] = {bola = bola, velo = velo, halo = filo(cristal, CREMA, 3, 1, true), texto = letra(b, p[1], 20, GRIS, 76, 0, .66, 69, TITULO, Enum.TextXAlignment.Left)}
+		bolas[i].texto.TextStrokeTransparency=1
 		b.Activated:Connect(function() irA(i) end)
 	end
 
 	-- ═════ Botones de abajo ═════
-	local abajo = new("Frame", {Name="Acciones", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -24, 1, -14), Size = UDim2.fromOffset(716, 60), BackgroundTransparency = 1}, lienzo)
-	new("UIListLayout", {FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder}, abajo)
+	local abajo = new("Frame", {Name="Acciones", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -24, 1, -14), Size = UDim2.fromOffset(1450, 76), BackgroundTransparency = 1}, lienzo)
+	new("UIListLayout", {FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 32), SortOrder = Enum.SortOrder.LayoutOrder}, abajo)
 	local function boton(orden, txt, ancho, a, tam)
 		local o = new("TextButton", {Name = "Boton" .. orden, LayoutOrder = orden, Size = UDim2.fromOffset(ancho, orden == 4 and 60 or 50), BackgroundColor3 = a, Text = "", BorderSizePixel = 0}, abajo)
-		local piezas = Tinta.corte(o, orden == 4 and {templo = true, bola = 4, color = rgb(255, 210, 32)} or {templo = true})
+		local piezas = Tinta.corte(o, orden == 4 and {templo = true, bola = 4, color = rgb(255, 210, 32)} or {templo=true,color=orden==1 and rgb(119,23,43) or rgb(19,66,127)})
 		if orden == 4 then 			piezas.brasa.ImageColor3 = rgb(255, 230, 105)
 			o.MouseEnter:Connect(function() tw(piezas.brasa, 0.15, {ImageTransparency = 0}) end)
 			o.MouseLeave:Connect(function() tw(piezas.brasa, 0.15, {ImageTransparency = 1}) end)
 		end
 		return o, Tinta.rotula(new("TextLabel", {Position = UDim2.fromOffset(orden == 4 and 66 or 8, 0), Size = UDim2.new(1, orden == 4 and -78 or -16, 1, 0), BackgroundTransparency = 1, Text = txt, FontFace = TITULO, TextSize = tam, TextColor3 = orden == 4 and TINTA or CREMA, ZIndex = 4}, o))
 	end
-	atras, atrasTxt = boton(1, "ATRÁS", 122, TINTA2, 21)
-	local azar = boton(2, "AL AZAR", 122, TINTA2, 21)
-	local bPose = boton(3, "POSE", 98, TINTA2, 21)
-	bSig, siguiente = boton(4, "", 232, JADE, 29)
+	atras, atrasTxt = boton(1, "ATRÁS", 260, TINTA2, 21)
+	local azar = boton(2, "AL AZAR", 260, TINTA2, 21)
+	local bPose = boton(3, "POSE", 260, TINTA2, 21)
+	bSig, siguiente = boton(4, "", 320, JADE, 29)
 	aviso = new("TextLabel", {AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -26, 1, -80), Size = UDim2.fromOffset(420, 24), BackgroundTransparency = 1, Text = "", FontFace = TEXTO, TextSize = 19, TextColor3 = rgb(255, 160, 130), TextXAlignment = Enum.TextXAlignment.Right}, lienzo)
 	verRaza()
 	rotular(false)
@@ -763,15 +831,15 @@ local function abrir(datosPrevios, desdeMenu) -- desdeMenu: se abrió desde el m
 		local entero = not (paso == 3 or paso == 4) or actual and actual.cuerpo
 		local talla = math.clamp(altoCab / 4.5, 0.85, 1.35)
 		local movil = cam.ViewportSize.Y < 500 -- ahí las bolas de los pasos caen sobre la cabeza: más lejos y más abajo
-		local cerca = entero and (movil and 14.2 or 12.2) * (0.35 + 0.65 * talla) or (paso == 3 and 8.6 or 6.6)
-		local mira = entero and (movil and 3.75 or 3.1) * talla or altoCab + (paso == 3 and 0.55 or 0.05)
+		local cerca = entero and (16.5*cam.ViewportSize.Y/(840*escala.Scale)) * (0.35 + 0.65 * talla) or (paso == 3 and 12.8 or 10.2)*cam.ViewportSize.Y/(840*escala.Scale)
+		local mira = entero and 3.65 * talla or altoCab + (paso == 3 and 0.8 or 0.48)
 		local k = 1 - math.exp(-(os.clock() - t0 < 1.6 and 2.6 or 6) * dt)
 		foco += (mira - foco) * k
 		dist += (cerca + lejos - dist) * k
 		giroVer += (giro - giroVer) * (1 - math.exp(-12 * dt))
 		local v = cam.ViewportSize
 		-- el guerrero queda en el centro del hueco entre el panel y la ficha
-		local hueco = (458 - (transf.Visible and 316 or (ficha.Visible and 354 or 0))) / 2 * escala.Scale / v.Y
+		local hueco=(ventana.AbsolutePosition.X+ventana.AbsoluteSize.X*.5-v.X*.5)/v.Y
 		lado += (hueco - lado) * k
 		cam.CameraType, cam.FieldOfView = Enum.CameraType.Scriptable, 45
 		local corre = lado * 2 * dist * math.tan(math.rad(22.5))
