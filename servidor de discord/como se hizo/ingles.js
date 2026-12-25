@@ -77,7 +77,7 @@ async function nombres(aguanta) {
     ['staff', JADE, [T(`**Tickets:** Claim, Close, then Save and delete. They end up in ${M('archivo')}.\n**Reports** are hidden from ${Ro('kaioshin')}.\n**Penalties:** write them in ${M('casos')} with the reason.\n**Ranks:** right click the person > Roles.`)], null],
   ];
   const cuerpo = (color, img, piezas) => ({ flags: 32768, allowed_mentions: { parse: [] }, attachments: img ? [{ id: 0, filename: img }] : [], components: [{ type: 17, accent_color: color, components: [...(img ? [{ type: 12, items: [{ media: { url: 'attachment://' + img } }] }] : []), ...piezas] }] });
-  await Promise.all(P.map(([k, color, piezas, img = k === 'bienvenida' ? 'shenkai_banner.jpg' : `e_${k}.png`]) => paso('panel ' + k, async () => {
+  await Promise.all(P.map(([k, color, piezas, img = `e_${k}.png`]) => paso('panel ' + k, async () => {
     const ruta = `/channels/${C[k]}/messages`, id = ids.paneles[k] || (await api('GET', ruta + '?limit=30')).filter((x) => x.author.id === BOT && x.type === 0).at(-1)?.id;
     ids.paneles[k] = (await (id ? api('PATCH', ruta + '/' + id, cuerpo(color, img, piezas), img || undefined) : api('POST', ruta, cuerpo(color, img, piezas), img || undefined))).id;
   }))); guarda();

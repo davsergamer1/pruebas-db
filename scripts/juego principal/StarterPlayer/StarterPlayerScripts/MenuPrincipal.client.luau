@@ -24,9 +24,8 @@ local FONDO = "rbxassetid://89700384337053"
 local TITULO = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 local TEXTO = Font.new("rbxasset://fonts/families/TitilliumWeb.json", Enum.FontWeight.SemiBold)
 local rgb, V, CFA = Color3.fromRGB, Vector3.new, CFrame.Angles
--- los colores de Shenlong: tinta, hueso, jade de sus escamas y rubí de sus ojos: nada de degradados, brillos ni esquinas redondas
-local ORO, CREMA, GRIS, BLANCO, NEGRO, ROJO = rgb(112, 214, 150), rgb(240, 232, 214), rgb(168, 160, 146), Color3.new(1, 1, 1), Color3.new(), rgb(255, 122, 100)
-local TINTA, TINTA2, TINTA3, JADE = rgb(18, 16, 14), rgb(36, 32, 28), rgb(58, 52, 46), rgb(34, 132, 82)
+local ORO, CREMA, GRIS, BLANCO, NEGRO, ROJO = rgb(255,196,54), rgb(255,244,212), rgb(187,204,229), Color3.new(1,1,1), Color3.new(), rgb(255,132,110)
+local TINTA, TINTA2, TINTA3, JADE = rgb(9,19,43), rgb(19,39,74), rgb(38,63,103), rgb(34,132,82)
 
 
 local function new(c, p, padre)
@@ -182,7 +181,7 @@ local function abrir(info)
 	local sombra = new("ScreenGui", {Name = "MenuSombra", ResetOnSpawn = false, DisplayOrder = 49, ScreenInsets = Enum.ScreenInsets.None}, nil)
 	sombra:SetAttribute("Encima", true)
 	local FUERA = UDim2.fromScale(-0.3, 0.5)
-	local lomo = Tinta.lomo("izq", {Position = FUERA, Size = UDim2.fromScale(1.2, 1.2)}, sombra, "humo")
+	local lomo = Tinta.lomo("izq", {Position = FUERA, BackgroundColor3 = TINTA, Size = UDim2.fromScale(1.2, 1.2)}, sombra, "humo")
 	sombra.Parent = player.PlayerGui
 	local gui = new("ScreenGui", {Name = "MenuPrincipal", ResetOnSpawn = false, DisplayOrder = 50, ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets, ClipToDeviceSafeArea = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling}, nil)
 	gui:SetAttribute("Encima", true)
@@ -214,7 +213,9 @@ local function abrir(info)
 	aviso.TextYAlignment = Enum.TextYAlignment.Top
 
 	local derecha = new("Frame", {Name = "Panel", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -28, 0.5, 0), Size = UDim2.fromOffset(452, 572), BackgroundTransparency = 1, Visible = false, Active = true}, lienzo)
-	Tinta.lomo("der", {Name = "Fondo", Position = UDim2.new(0, -130, 0.5, 0), Size = UDim2.fromOffset(1000, 1050), ZIndex = 0, Active = true}, derecha, "humo") -- hasta el borde de la pantalla
+	Tinta.lomo("der", {Name = "Fondo", BackgroundColor3 = TINTA, Position = UDim2.new(0, -130, 0.5, 0), Size = UDim2.fromOffset(1000, 1050), ZIndex = 0, Active = true}, derecha, "humo") -- hasta el borde de la pantalla
+	local cabecera = new("Frame", {BackgroundColor3 = rgb(117,22,44), BorderSizePixel = 0, Position = UDim2.fromOffset(8,0), Size = UDim2.fromOffset(420,54), ZIndex = 1}, derecha)
+	new("UIStroke", {Color = ORO, Thickness = 2}, cabecera)
 	local titulo = letra(derecha, "", 44, CREMA, 20, 2, 404, 54, TITULO)
 	Tinta.rotula(titulo)
 	local sub = letra(derecha, "", 19, GRIS, 21, 56, 404, 28)
@@ -319,15 +320,15 @@ local function abrir(info)
 	-- ═════ Piezas ═════
 	local function tarjeta(y, alto, alPulsar)
 		local b = new("TextButton", {Position = UDim2.fromOffset(0, y), Size = UDim2.fromOffset(412, alto), BackgroundColor3 = TINTA2, Text = "", AutoButtonColor = false, BorderSizePixel = 0}, cuerpo)
-		Tinta.corte(b) -- jade si está elegida
+		Tinta.corte(b, {oro = ORO}) -- oro si está elegida
 		local on, textos = false, {}
 		b.ChildAdded:Connect(function(t) -- sobre el naranja, todo el texto va en hueso
-			if t:IsA("TextLabel") then textos[t] = t.TextColor3 if on then t.TextColor3 = CREMA end end
+			if t:IsA("TextLabel") then textos[t] = t.TextColor3 if on then t.TextColor3 = TINTA end end
 		end)
 		local function poner(si)
 			on = si and true or false
 			b.BackgroundColor3 = on and JADE or TINTA2
-			for t, col in pairs(textos) do t.TextColor3 = on and CREMA or col end
+			for t, col in pairs(textos) do t.TextColor3 = on and TINTA or col end
 		end
 		if alPulsar then b.Activated:Connect(alPulsar) end
 		return b, poner
@@ -509,8 +510,8 @@ local function abrir(info)
 
 	-- botones de la izquierda
 	local bJugar = new("TextButton", {Name = "Jugar", Position = UDim2.fromOffset(0, 256), Size = UDim2.fromOffset(330, 78), BackgroundColor3 = JADE, Text = "JUGAR", FontFace = TITULO, TextSize = 58, TextColor3 = CREMA}, izq)
-	local pJugar = Tinta.corte(bJugar, {bola = 4, color = rgb(160, 20, 30), izquierda = true})
-	pJugar.brasa.ImageColor3 = rgb(236, 52, 48)
+	local pJugar = Tinta.corte(bJugar, {bola = 4, oro = ORO, color = rgb(255,210,32), izquierda = true})
+	pJugar.brasa.ImageColor3 = rgb(255,232,106)
 	local function apunta(si) -- con ratón o con mando
 		if volando or ocupado then return end
 		if si then escenario.estallar(false) end
@@ -528,7 +529,7 @@ local function abrir(info)
 	for i, x in ipairs({{"personaje", "Personaje"}, {"graficos", "Gráficos"}, {"borrar", "Borrar"}}) do
 		local id = x[1]
 		local b = new("TextButton", {Name = id, Position = UDim2.fromOffset(12, 356 + (i - 1) * 58), Size = UDim2.fromOffset(300, 50), BackgroundColor3 = TINTA2, Text = x[2], FontFace = TITULO, TextSize = 27, TextColor3 = CREMA}, izq)
-		Tinta.corte(b, {bola = i, libre = true, izquierda = true})
+		Tinta.corte(b, {bola = i, oro = ORO, izquierda = true})
 		botones[id] = function(si) b.BackgroundColor3 = si and JADE or TINTA2 end
 		b.Activated:Connect(function()
 			if ocupado then return end

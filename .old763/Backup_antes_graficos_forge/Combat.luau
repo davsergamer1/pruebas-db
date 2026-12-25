@@ -1,0 +1,476 @@
+--[[
+====================================================
+Kamehameha / Combat.lua  (ModuleScript)
+====================================================
+Todo lo nuevo del combate en el cliente, enganchado a Main con Combat.Init(ctx):
+
+  KI            mantener [C] (o el botón KI) para recargar; aviso si no alcanza
+  Ráfaga de ki  habilidad "kiblast": mantener la tecla dispara seguido
+  Teletransporte habilidad "teleport": un toque
+  Vuelo [V] y Transformación [G]  interruptores (también como botones)
+  Choque de haces  machacar teclas / tocar la pantalla
+  Números de daño y avisos del servidor
+
+ctx (lo que Main presta): remotes, Menu, tablas activePoses / activeCharges /
+activeBeams, y funciones busy(), setBusy(id), lock(char), unlock(char),
+startCooldown(id, dur), cooldownLeft(id), localFired(), localDone().
+]]
+
+local Players          = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+
+local CFG    = require(script.Parent.Config)
+local HUD    = require(script.Parent.HUD)
+local Moves  = require(script.Parent.Moves)
+local Clash  = require(script.Parent.Clash)
+local Aura   = require(script.Parent.Aura)
+local Fly    = require(script.Parent.Fly)
+local Sounds = require(script.Parent.Sounds)
+local Extras = require(script.Parent.Extras)
+local Impact = require(script.Parent.Impact)
+local Camera = require(script.Parent.Camera)
+local UI     = require(script.Parent.UI)
+local Techniques = require(script.Parent.Techniques) -- Final Flash, Espada de Ki, Potencial Desatado, Kaioken
+local Controls = require(script.Parent.Controls)
+local Abilities = require(script.Parent.Abilities)
+local Skills = require(game:GetService("ReplicatedStorage"):WaitForChild("SkillsConfig"))
+local Generic = require(script.Parent.GenericSkills) -- técnicas genéricas, golpe y guardia
+local Poses  = require(script.Parent.Poses) -- poses del cuerpo de las habilidades rápidas, vuelo y carga
+
+local player = Players.LocalPlayer
+local Combat = {}
+
+local ctx
+local kiHeld    = false
+local blastHeld = false
+local inClash   = nil -- {isA = bool} mientras el jugador local está en un choque
+
+local function getKi() return player:GetAttribute("Ki") or CFG.KI_MAX end
+local function myChar() return player.Character end
+local function noKi() HUD.Toast("Ki insuficiente — mantén [C] para cargar", Color3.fromRGB(255, 190, 90)) end
+
+function Combat.blocked() return kiHeld or inClash ~= nil end
+
+function Combat.baseSpeed(char)
+	local mult = 1
+	if char and char:GetAttribute("SSJ") then
+		mult = Skills.formInfo(char:GetAttribute("Form") or "ssj", CFG).speed
+	elseif char and char:GetAttribute("Kaioken") then
+		mult = CFG.KAIOKEN_SPEED_MULT or 1.45
+	end
+	return CFG.WALK_SPEED * mult
+end
+
+-- ¿Alcanza el ki para empezar esta habilidad? (el servidor lo vuelve a comprobar)
+function Combat.hasKi(id)
+	local need = (id == "kamehameha" and CFG.KI_KAME_MIN) or (id == "genkidama" and CFG.KI_GENKI_MIN) or 0
+	if getKi() < need then
+		noKi()
+		return false
+	end
+	return true
+end
+
+-- Gira al personaje hacia donde mira la cámara: así disparas a donde apuntas
+function Combat.faceCamera()
+	local char = myChar()
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local cam = workspace.CurrentCamera
+	if not root or not cam or char:GetAttribute("Flying") then return end
+	local look = cam.CFrame.LookVector
+	local flat = Vector3.new(look.X, 0, look.Z)
+	if flat.Magnitude < 0.05 then return end
+	root.CFrame = CFrame.lookAt(root.Position, root.Position + flat)
+end
+
+local function camLook()
+	local cam = workspace.CurrentCamera
+	return cam and cam.CFrame.LookVector or Vector3.new(0, 0, -1)
+end
+
+local setKiHeld, toggleFly, toggleTransformation, toggleSSJ -- se definen más abajo
+
+-- Técnicas del menú pendientes (ninguna: todas implementadas en Techniques.lua)
+local PENDING = {}
+
+-- Habilidades de un toque / de mantener que no pasan por la carga de Main.
+-- Devuelve true si la manejó.
+function Combat.press(id)
+	if ctx.busy() or inClash then return true end
+	if id == "kiblast" then
+		if blastHeld then return true end
+		blastHeld = true
+		task.spawn(function()
+			while blastHeld and not ctx.busy() and not Combat.blocked() do
+				local char = myChar()
+				local hum = char and char:FindFirstChildOfClass("Humanoid")
+				if not hum or hum.Health <= 0 then break end
+				if getKi() < CFG.KIBLAST_COST then
+					noKi()
+					break
+				end
+				Combat.faceCamera()
+				ctx.remotes.KiBlast:FireServer(camLook())
+				task.wait(CFG.KIBLAST_INTERVAL)
+			end
+			blastHeld = false
+		end)
+		return true
+	elseif id == "instant_transmission" then
+		if ctx.cooldownLeft(id) > 0 then return true end
+		if getKi() < CFG.TELEPORT_COST then
+			noKi()
+			return true
+		end
+		local char = myChar()
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		local dir = camLook()
+		if hum and hum.MoveDirection.Magnitude > 0.2 and not char:GetAttribute("Flying") then
+			dir = hum.MoveDirection -- en el suelo: hacia donde te mueves
+		end
+		ctx.remotes.Teleport:FireServer(dir)
+		ctx.startCooldown(id, CFG.TELEPORT_COOLDOWN)
+		return true
+	elseif id == "afterimage" then
+		if ctx.cooldownLeft(id) > 0 then return true end
+		if getKi() < CFG.AFTERIMAGE_COST then
+			noKi()
+			return true
+		end
+		ctx.remotes.Teleport:FireServer(nil, "afterimage")
+		ctx.startCooldown(id, CFG.AFTERIMAGE_COOLDOWN)
+		return true
+	elseif Skills.isTransformation(id) then
+		toggleTransformation()
+		return true
+	elseif Generic.handles(id) then
+		return Generic.press(id)
+	elseif id == "fly" then
+		toggleFly()
+		return true
+	elseif id == "ki_charge" then
+		setKiHeld(true)
+		return true
+	elseif Techniques.handles(id) then
+		return Techniques.press(id)
+	end
+	return false
+end
+
+function Combat.release(id)
+	if Techniques.handles(id) then return Techniques.release(id) end
+	if id == "kiblast" then
+		blastHeld = false
+		return true
+	elseif id == "ki_charge" then
+		setKiHeld(false)
+		return true
+	end
+	return id == "instant_transmission" or id == "afterimage" or Skills.isTransformation(id) or Generic.handles(id) or id == "fly" or PENDING[id] == true
+end
+
+-- ═════ Combos: pide al servidor la variante reconocida por Combos.lua ═════
+function Combat.useVariant(vid)
+	local v = Skills.variants[vid]
+	local char = myChar()
+	if not v or not char or ctx.busy() or Combat.blocked() or ctx.cooldownLeft(vid) > 0 then return end
+	if getKi() < v.ki then noKi() return end
+	blastHeld = false
+	Combat.faceCamera()
+	ctx.remotes.UseVariant:FireServer(vid, camLook())
+	ctx.startCooldown(vid, v.cooldown)
+	if v.sharedCooldown then -- comparte enfriamiento con su técnica base
+		ctx.startCooldown(v.sharedCooldown[1], CFG[v.sharedCooldown[2]] or v.cooldown)
+	end
+	HUD.Combo(v.name)
+end
+
+-- ═════ Cargar ki ═════
+function setKiHeld(on)
+	local char = myChar()
+	if on then
+		if kiHeld or ctx.busy() or inClash or ctx.Menu.isOpen or not char then return end
+		local hum = char:FindFirstChildOfClass("Humanoid")
+		if not hum or hum.Health <= 0 then return end
+		kiHeld = true
+		blastHeld = false
+		ctx.lock(char)
+		ctx.remotes.KiCharge:FireServer(true)
+	else
+		if not kiHeld then return end
+		kiHeld = false
+		ctx.remotes.KiCharge:FireServer(false)
+		if char then ctx.unlock(char) end
+	end
+	HUD.SetActive("ki", kiHeld)
+end
+
+function toggleFly()
+	local char = myChar()
+	if not char or ctx.busy() or inClash then return end
+	if char:GetAttribute("Flying") then
+		ctx.remotes.FlyToggle:FireServer(false)
+	elseif getKi() < CFG.FLY_MIN_KI then
+		noKi()
+	else
+		ctx.remotes.FlyToggle:FireServer(true)
+	end
+end
+
+function toggleTransformation()
+	local char = myChar()
+	if not char or ctx.busy() or inClash then return end
+	if char:GetAttribute("SSJ") or char:GetAttribute("Kaioken") then
+		ctx.remotes.Transform:FireServer(false)
+		return
+	end
+	local form = ctx.Menu and ctx.Menu.bindings and ctx.Menu.bindings["Transform"]
+	if not (form and Skills.isTransformation(form)) then
+		HUD.Toast("No tienes ninguna transformación equipada en [G] (equípala en el menú)", Color3.fromRGB(150, 168, 205))
+		return
+	end
+	local need = Skills.formInfo(form, CFG).minKi
+	if getKi() < need then
+		HUD.Toast(string.format("Necesitas %d de ki para transformarte", need), Color3.fromRGB(255, 190, 90))
+		return
+	end
+	ctx.remotes.Transform:FireServer(true, form)
+end
+
+function toggleSSJ()
+	toggleTransformation()
+end
+
+-- ═════ Choque de haces ═════
+local function mash()
+	if not inClash then return end
+	ctx.remotes.ClashMash:FireServer()
+	HUD.ClashPulse()
+end
+
+local MASH_KEYS = {
+	[Enum.KeyCode.Q] = true, [Enum.KeyCode.E] = true, [Enum.KeyCode.R] = true, [Enum.KeyCode.F] = true,
+	[Enum.KeyCode.Space] = true,
+}
+
+local function onClashStart(charA, charB, pA, pB, t, dur, powerA, powerB)
+	if not charA or not charB then return end
+	dur = tonumber(dur) or CFG.CLASH_DURATION
+	for i, ch in ipairs({charA, charB}) do
+		local power = (i == 1) and (tonumber(powerA) or 1) or (tonumber(powerB) or 1)
+		local rec = ctx.activeBeams[ch]
+		if rec then
+			-- ya estaba disparando: su haz normal se sustituye por el del choque
+			rec.cancelled = true
+			ctx.activeBeams[ch] = nil
+			if rec.folder then rec.folder:Destroy() end
+		else
+			-- estaba cargando: pasa directo a disparar
+			local finish = ctx.activeCharges[ch]
+			if finish then
+				ctx.activeCharges[ch] = nil
+				pcall(finish)
+			end
+			Sounds.playBeam(ch, power)
+			local pose = ctx.activePoses[ch]
+			if pose then pcall(pose.fire, dur + 1, power) end
+			pcall(Extras.bodyGlowFire, ch, dur)
+			pcall(Extras.auraFire, ch, dur)
+		end
+	end
+
+	Clash.Start(pA, pB, t)
+
+	local me = myChar()
+	if me == charA or me == charB then
+		inClash = {isA = (me == charA)}
+		blastHeld = false
+		ctx.localFired()
+		ctx.setBusy("kamehameha")
+		HUD.ClashShow()
+		HUD.ClashSet(inClash.isA and t or (1 - t))
+		UI.Shout("¡CHOQUE!", true)
+		Camera.Shake(dur, 0.22, 1.2)
+		Extras.screenFlash(CFG.WHITE, 0.6, 0.03, 0.4)
+	end
+end
+
+local function onClashUpdate(charA, t)
+	if type(t) ~= "number" then return end
+	Clash.Update(t)
+	if inClash then HUD.ClashSet(inClash.isA and t or (1 - t)) end
+end
+
+local function onClashEnd(charA, charB, winnerChar, pos)
+	Clash.End(winnerChar == charA, function()
+		if typeof(pos) == "Vector3" then
+			Sounds.playImpact(pos, 1)
+			Impact.Play(pos, 1)
+		end
+	end)
+	for _, ch in ipairs({charA, charB}) do
+		if ch then
+			Sounds.stopBeam(ch)
+			local pose = ctx.activePoses[ch]
+			if pose then
+				ctx.activePoses[ch] = nil
+				pcall(pose.restore, 0.35)
+			end
+			ctx.unlock(ch)
+		end
+	end
+	if inClash then
+		local won = (winnerChar == myChar())
+		inClash = nil
+		HUD.ClashHide()
+		ctx.localDone()
+		ctx.startCooldown("kamehameha", CFG.cooldownAfter(1))
+		Camera.BloomFadeOut(0.8)
+		Camera.CinematicEnd()
+		HUD.Toast(won and "¡GANASTE EL CHOQUE!" or "Perdiste el choque...", won and Color3.fromRGB(120, 255, 170) or Color3.fromRGB(255, 120, 110))
+	end
+end
+
+-- ═════ Init ═════
+function Combat.Init(context)
+	ctx = context
+	local R = ctx.remotes
+
+	Aura.Init(ctx)
+	Fly.Init()
+	Techniques.Init(ctx, Combat)
+	Poses.Init(R, CFG)
+	Generic.Init(ctx, Combat)
+	HUD.onAttack = function() Generic.melee() Generic.meleeUp() end -- táctil: toque = golpe normal
+	HUD.onGuard = Generic.setGuard
+	R.Denied.OnClientEvent:Connect(function()
+		if myChar() then Poses.release(myChar(), "ffCharge") end
+	end)
+
+	HUD.onKi  = setKiHeld
+	HUD.onFly = toggleFly
+	HUD.onSSJ = toggleTransformation
+
+	local function updateTransformHUD()
+		local form = ctx.Menu and ctx.Menu.bindings and ctx.Menu.bindings["Transform"]
+		local ab = form and Abilities.get(form)
+		if ab then
+			HUD.SetTransformInfo(Abilities.shortName[form] or ab.name:upper(), ab.color)
+		else
+			HUD.SetTransformInfo("—", Color3.fromRGB(150, 168, 205)) -- ninguna equipada
+		end
+	end
+	updateTransformHUD()
+	if ctx.Menu then
+		local oldChange = ctx.Menu.onBindingsChanged
+		ctx.Menu.onBindingsChanged = function(b)
+			if oldChange then oldChange(b) end
+			updateTransformHUD()
+		end
+	end
+
+	-- Choque de haces: cualquier tecla, botón del mando, clic o toque cuenta
+	UserInputService.InputBegan:Connect(function(input)
+		if not inClash then return end
+		local t = input.UserInputType
+		if t == Enum.UserInputType.Keyboard or t == Enum.UserInputType.MouseButton1 or t == Enum.UserInputType.Touch
+			or (t.Name:sub(1, 7) == "Gamepad" and input.KeyCode.Name:sub(1, 10) ~= "Thumbstick") then
+			mash()
+		end
+	end)
+
+	-- Acciones fijas (teclas / botones configurables en Controls)
+	Controls.onAction(function(action, began)
+		if action == "Guard" and not began then Generic.setGuard(false) end
+		if action == "Attack" and not began then Generic.meleeUp() end
+		if action == "KiCharge" then
+			if not began then setKiHeld(false) elseif not inClash then setKiHeld(true) end
+		elseif began and not inClash then
+			if action == "Fly" then toggleFly()
+			elseif action == "Attack" then Generic.melee()
+			elseif action == "Guard" then Generic.setGuard(true)
+			elseif action == "Transform" then toggleTransformation()
+			end
+		end
+	end)
+
+	-- estado del propio personaje: botones encendidos y velocidad
+	local function onChar(char)
+		kiHeld, blastHeld = false, false
+		HUD.SetActive("ki", false)
+		HUD.SetActive("fly", false)
+		HUD.SetActive("ssj", false)
+		char:GetAttributeChangedSignal("Flying"):Connect(function()
+			HUD.SetActive("fly", char:GetAttribute("Flying") == true)
+		end)
+		local function updateTransformState()
+			local active = char:GetAttribute("SSJ") == true or char:GetAttribute("Kaioken") == true
+			HUD.SetActive("ssj", active)
+			if ctx.busy() ~= "transform" then
+				local hum = char:FindFirstChildOfClass("Humanoid")
+				if hum and hum.WalkSpeed > 0 then hum.WalkSpeed = Combat.baseSpeed(char) end
+			end
+		end
+		char:GetAttributeChangedSignal("SSJ"):Connect(updateTransformState)
+		char:GetAttributeChangedSignal("Kaioken"):Connect(updateTransformState)
+		updateTransformState()
+	end
+	player.CharacterAdded:Connect(onChar)
+	if player.Character then onChar(player.Character) end
+
+	R.KiBlastFx.OnClientEvent:Connect(function(char, origin, hitPos, travel)
+		if typeof(origin) ~= "Vector3" or typeof(hitPos) ~= "Vector3" then return end
+		local tint = char and ((char:GetAttribute("Kaioken") and (CFG.CRIMSON or Color3.fromRGB(255, 35, 45))) or (char:GetAttribute("SSJ") and Skills.formInfo(char:GetAttribute("Form") or "ssj", CFG).color)) or nil
+		Moves.KiBlast(origin, hitPos, tonumber(travel) or 0.2, tint)
+	end)
+	R.TeleportFx.OnClientEvent:Connect(function(char, from, to, kind)
+		if typeof(from) ~= "Vector3" or typeof(to) ~= "Vector3" then return end
+		if kind == "afterimage" then
+			Moves.Afterimage(char, from, to)
+		else
+			Moves.Teleport(from, to, char)
+		end
+	end)
+	R.DamageNumber.OnClientEvent:Connect(HUD.DamageNumber)
+	R.Notice.OnClientEvent:Connect(function(kind, a, b)
+		if kind == "noki" then noKi()
+		elseif kind == "levelup" then
+			local names = {}
+			for _, id in ipairs(type(b) == "table" and b or {}) do
+				local ab = Abilities.get(id)
+				if ab then names[#names + 1] = ab.name end
+			end
+			HUD.Toast(string.format("¡NIVEL %s!%s", tostring(a), (#names > 0) and ("  Desbloqueaste: " .. table.concat(names, ", ")) or ""), CFG.GOLD)
+			Extras.screenFlash(CFG.GOLD, 0.25, 0.03, 0.4)
+		elseif kind == "needair" then HUD.Toast("Solo se puede usar en el aire", Color3.fromRGB(255, 190, 90))
+		elseif kind == "lowhealth" then HUD.Toast("Te queda muy poca vida para eso", Color3.fromRGB(255, 120, 110))
+		elseif kind == "mastery" then
+			local ab = Abilities.get(a)
+			HUD.Toast(string.format("Maestría de %s: nivel %s", ab and ab.name or tostring(a), tostring(b)), Color3.fromRGB(120, 255, 170))
+		elseif kind == "variantfail" then
+			-- el servidor no ejecutó el combo: se devuelve el enfriamiento local
+			if b ~= "cooldown" and type(a) == "string" then
+				ctx.startCooldown(a, 0)
+				local v = Skills.variants[a]
+				if v and v.sharedCooldown then ctx.startCooldown(v.sharedCooldown[1], 0) end
+			end
+			if b == "notarget" then HUD.Toast("No hay ningún enemigo delante", Color3.fromRGB(255, 190, 90))
+			elseif b == "noki" then noKi()
+			elseif b == "locked" then HUD.Toast("Ese combo aún no está desbloqueado", Color3.fromRGB(255, 190, 90))
+			end
+		elseif kind == "notequipped" then HUD.Toast("Esa técnica no está equipada", Color3.fromRGB(255, 190, 90))
+		end
+	end)
+	R.Denied.OnClientEvent:Connect(function(reason)
+		if reason == "noki" then noKi()
+		elseif reason == "notequipped" then HUD.Toast("Esa técnica no está equipada", Color3.fromRGB(255, 190, 90))
+		elseif reason == "moved" then HUD.Toast("¡Te interrumpieron la carga!", Color3.fromRGB(255, 120, 110))
+		end
+		if kiHeld then setKiHeld(false) end
+	end)
+	R.ClashStart.OnClientEvent:Connect(onClashStart)
+	R.ClashUpdate.OnClientEvent:Connect(onClashUpdate)
+	R.ClashEnd.OnClientEvent:Connect(onClashEnd)
+end
+
+return Combat

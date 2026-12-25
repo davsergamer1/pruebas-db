@@ -42,12 +42,12 @@ async function saluda(m) {
   const canal = await m.guild.channels.fetch(CAN.llegadas);
   await canal.send({
     ...mensaje(JADE, [
-      { type: 12, items: [{ media: { url: 'attachment://llegada.png' } }] },
+      { type: 12, items: [{ media: { url: 'attachment://e_bienvenida.png' } }, { media: { url: 'attachment://llegada.png' } }] },
       texto(`${e('shenlong')}<@${m.id}> just landed at Kami Lookout.${comunidad ? '' : ' Take the trial to open the rest of the server.'}`),
       comunidad ? fila(enlace('Read the rules', 'reglas'), enlace('Game guide', 'guia')) : fila(enlace('Take the trial', 'verificar'), enlace('Read the rules', 'reglas')),
     ]),
     allowedMentions: { users: [m.id] },
-    files: [{ attachment: await dibuja(m), name: 'llegada.png' }],
+    files: [{ attachment: path.resolve(__dirname, '../servidor de discord/arte/e_bienvenida.png'), name: 'e_bienvenida.png' }, { attachment: await dibuja(m), name: 'llegada.png' }],
   });
   guarda();
   log(`saludo a ${m.id}`);

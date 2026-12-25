@@ -558,10 +558,14 @@ function Tinta.corte(b, o)
 		local si = o.color ~= nil or rojo or (c.G > 0.45 and c.R < 0.3 and c.B < 0.4)
 		placa.ImageColor3 = rojo and Color3.fromRGB(176, 24, 34) or si and (o.color or Color3.fromRGB(16, 78, 49)) or encima and Color3.fromRGB(44, 54, 49) or MATE
 		filo.ImageColor3 = (o.color and Tinta.HUESO) or si and Tinta.JADE2 or encima and Tinta.HUESO or VIVO
+		if o.oro and not rojo then
+			placa.ImageColor3 = o.color or si and o.oro or encima and Color3.fromRGB(40,67,112) or Color3.fromRGB(19,39,74)
+			filo.ImageColor3 = encima and Tinta.HUESO or o.oro
+		end
 		local ver = not o.libre or si or encima
 		placa.Visible, filo.Visible = ver, ver
 		if bola and not o.color then bola.ImageColor3 = (si or encima) and Color3.new(1, 1, 1) or Color3.fromRGB(188, 180, 176) end
-		l.TextColor3 = (si or encima) and Tinta.HUESO or b.TextColor3
+		l.TextColor3 = o.oro and si and not rojo and Color3.fromRGB(9,19,43) or (si or encima) and Tinta.HUESO or b.TextColor3
 	end
 	for _, p in ipairs({"Text", "TextSize", "FontFace", "TextColor3", "BackgroundColor3"}) do b:GetPropertyChangedSignal(p):Connect(pinta) end
 	pinta()
