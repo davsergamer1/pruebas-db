@@ -439,13 +439,13 @@ function Pages.Init(Menu, env)
 					local m = (d.mastery and d.mastery[ab.id]) or {level = 1, points = 0, cur = 0, next = Skills.MASTERY_STEPS[2]}
 					local card = make("Frame", {LayoutOrder = i, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 4}, grid)
 					Tinta.tablon("tablon" .. (i % 3 + 1), unlocked and Color3.new(1, 1, 1) or Color3.fromRGB(120, 120, 120), {Name = "Placa", ZIndex = 0}, card)
-					if m.level >= #Skills.MASTERY_STEPS and unlocked then Tinta.tablon("tablonbrasa", Color3.fromRGB(150, 255, 170), {Name = "Brasa", ZIndex = 1}, card) end -- dominada: el canto arde
+					if m.level >= #Skills.MASTERY_STEPS and unlocked then Tinta.tablon("tablonbrasa", Color3.fromRGB(255, 206, 74), {Name = "Brasa", ZIndex = 1}, card) end -- dominada: el canto arde
 					label(card, {Position = UDim2.fromOffset(20, 7), Size = UDim2.new(1, unlocked and -166 or -36, 0, 26), TextTruncate = Enum.TextTruncate.AtEnd, Text = ab.name, FontFace = F.title, TextSize = 21, TextColor3 = unlocked and C.text or C.dim})
 					if unlocked then
 						-- una esfera por nivel de maestría; la barra es lo que llevas para la siguiente
 						local total = #Skills.MASTERY_STEPS
 						for s = 1, total do
-							Tinta.dojo("bola", s <= m.level and Color3.new(1, 1, 1) or Color3.fromRGB(64, 58, 54), {Name = "Esfera", Position = UDim2.new(1, -24 - (total - s) * 25, 0, 21), Size = UDim2.fromOffset(24, 24), ZIndex = 4}, card)
+							Tinta.dojo("bola", s <= m.level and Color3.new(1, 1, 1) or Color3.fromRGB(38, 63, 103), {Name = "Esfera", Position = UDim2.new(1, -24 - (total - s) * 25, 0, 21), Size = UDim2.fromOffset(24, 24), ZIndex = 4}, card)
 						end
 						Tinta.escamas({Name = "Barra", AnchorPoint = Vector2.zero, Position = UDim2.fromOffset(16, 37), Size = UDim2.new(1, -30, 0, 15), ZIndex = 4}, {C.cyan}, card).pon(1, m.next and math.clamp((m.points - m.cur) / math.max(m.next - m.cur, 0.01), 0, 1) or 1)
 						local bonus = (m.level > 1) and string.format("   -%d %% de ki,  -%d %% de espera", math.floor((1 - Skills.kiMult(m.level)) * 100 + 0.5), math.floor((1 - Skills.cooldownMult(m.level)) * 100 + 0.5)) or "   úsala para mejorarla"

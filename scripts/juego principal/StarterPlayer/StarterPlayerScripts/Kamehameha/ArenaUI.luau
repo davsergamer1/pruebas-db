@@ -19,7 +19,7 @@ local Camera = require(script.Parent.Camera)
 local Sounds = require(script.Parent.Sounds)
 
 local player = Players.LocalPlayer
-local BLUE, RED, GOLD = Color3.fromRGB(38, 130, 255), Color3.fromRGB(235, 52, 44), Color3.fromRGB(240, 232, 214)
+local BLUE, RED, GOLD = Color3.fromRGB(38, 130, 255), Color3.fromRGB(235, 52, 44), Color3.fromRGB(255, 244, 212)
 local BANGERS = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 
 task.spawn(function()
@@ -52,7 +52,7 @@ task.spawn(function()
 	title.BackgroundTransparency = 1
 	title.Font = Enum.Font.Oswald
 	title.TextSize = 40
-	title.TextColor3 = Color3.fromRGB(240, 232, 214)
+	title.TextColor3 = Color3.fromRGB(255, 244, 212)
 	title.TextTransparency = 1
 	title.Text = ""
 	title.Parent = holder
@@ -192,7 +192,7 @@ task.spawn(function()
 				dot.AnchorPoint = Vector2.new(0.5, 0.5)
 				dot.Size = UDim2.fromOffset(24, 24)
 				dot.Position = left and UDim2.new(1, -255 - (n - 1) * 32, 0.76, 0) or UDim2.new(0, 255 + (n - 1) * 32, 0.76, 0)
-				dot.BackgroundColor3 = (info.score and info.score[i] >= n) and Color3.fromRGB(255, 160, 30) or Color3.fromRGB(30, 18, 20)
+				dot.BackgroundColor3 = (info.score and info.score[i] >= n) and Color3.fromRGB(255, 160, 30) or Color3.fromRGB(19, 39, 74)
 				dot.Parent = side
 				Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
 				local ds = Instance.new("UIStroke")

@@ -9,7 +9,7 @@ local TextChatService = game:GetService("TextChatService")
 local player = Players.LocalPlayer
 local msg = game:GetService("ReplicatedStorage"):WaitForChild("AdminMsg")
 
-local PANEL, CREAM, GOLD, RED = Color3.fromRGB(20, 21, 27), Color3.fromRGB(240, 234, 220), Color3.fromRGB(214, 168, 78), Color3.fromRGB(235, 96, 84)
+local PANEL, CREAM, GOLD, RED = Color3.fromRGB(9, 19, 43), Color3.fromRGB(255, 244, 212), Color3.fromRGB(255, 196, 54), Color3.fromRGB(235, 96, 84)
 local TITLE = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 local BODY = Font.new("rbxasset://fonts/families/TitilliumWeb.json", Enum.FontWeight.SemiBold)
 
@@ -50,7 +50,7 @@ local function abrir(datos)
 	card(f)
 	lista = f
 	make("TextLabel", {Position = UDim2.fromOffset(20, 10), Size = UDim2.new(1, -90, 0, 34), BackgroundTransparency = 1, FontFace = TITLE, TextSize = 26, TextColor3 = CREAM, TextXAlignment = Enum.TextXAlignment.Left, Text = "Comandos de administrador"}, f)
-	local x = make("TextButton", {Name = "Cerrar", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 8), Size = UDim2.fromOffset(40, 40), BackgroundColor3 = Color3.fromRGB(44, 45, 54), FontFace = TITLE, TextSize = 22, TextColor3 = CREAM, Text = "X"}, f)
+	local x = make("TextButton", {Name = "Cerrar", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 8), Size = UDim2.fromOffset(40, 40), BackgroundColor3 = Color3.fromRGB(115, 21, 45), FontFace = TITLE, TextSize = 22, TextColor3 = CREAM, Text = "X"}, f)
 	make("UICorner", {CornerRadius = UDim.new()}, x)
 	x.Activated:Connect(function()
 		f:Destroy()

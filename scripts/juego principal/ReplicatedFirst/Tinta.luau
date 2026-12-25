@@ -19,8 +19,8 @@ local Tinta = {
 	JOYA   = "rbxassetid://88870406425834", -- escamas rubí (acción principal) y jade (elegido), chapa del nivel y logo
 	ENSO   = "rbxassetid://125972890526677", -- círculo de una sola pincelada
 	TRAZO  = "rbxassetid://79382229666719",  -- brochazo
-	INK    = Color3.fromRGB(18, 16, 14), HUESO = Color3.fromRGB(240, 232, 214),
-	JADE = Color3.fromRGB(34, 132, 82), JADE2 = Color3.fromRGB(112, 214, 150),
+	INK    = Color3.fromRGB(9, 19, 43), HUESO = Color3.fromRGB(255, 244, 212),
+	JADE = Color3.fromRGB(34, 132, 82), JADE2 = Color3.fromRGB(255, 196, 54),
 }
 function Tinta.img(id, color, props, parent)
 	local i = Instance.new("ImageLabel")
@@ -88,6 +88,23 @@ local DOJO = {tabla1 = {"ESCAMA", 0, 0, 269, 295}, tabla2 = {"ESCAMA", 269, 0, 2
 	bola = {"ESCAMA", 812, 0, 210, 210}, aro = {"ESCAMA", 812, 215, 210, 210}, luz = {"ESCAMA", 813, 430, 164, 164},
 	hoja = {"PAPEL", 0, 0, 608, 760}, laca = {"JOYA", 512, 0, 500, 155}, rubi = {"JOYA", 0, 0, 500, 155}, oscura = {"PAPEL", 512, 800, 500, 155}}
 function Tinta.dojo(pieza, color, props, parent)
+		if pieza:match("^tablon[123]$") or pieza:match("^tabla[123]$") or pieza=="laca" or pieza=="tablonbrasa" or pieza=="brasa" then
+		local glow=pieza=="tablonbrasa" or pieza=="brasa"
+		local i=Tinta.placa(glow and "filo" or "placa",color or Color3.new(1,1,1),props,parent)
+		if not glow then
+			local grad=Instance.new("UIGradient")
+			grad.Name="PlacaMenu"
+			grad.Rotation=90
+			grad.Color=pieza=="laca" and ColorSequence.new(Color3.fromRGB(164,41,61),Color3.fromRGB(93,15,37)) or ColorSequence.new(Color3.fromRGB(34,62,110),Color3.fromRGB(12,26,58))
+			grad.Parent=i
+			local borde=Tinta.placa("filo",Tinta.JADE2,{ZIndex=i.ZIndex},i)
+			local function sync() borde.ImageTransparency=0.22+0.78*i.ImageTransparency end
+			sync()
+			i:GetPropertyChangedSignal("ImageTransparency"):Connect(sync)
+		end
+		return i
+	end
+
 	local d = DOJO[pieza]
 	local i = Tinta.img(Tinta[d[1]], color or Color3.new(1, 1, 1), {ImageRectOffset = Vector2.new(d[2], d[3]), ImageRectSize = Vector2.new(d[4], d[5])}, nil)
 	if pieza == "hoja" then i.ScaleType, i.SliceCenter, i.SliceScale = Enum.ScaleType.Slice, Rect.new(60, 70, 548, 690), 0.625 end
@@ -98,6 +115,7 @@ end
 -- la misma pieza estirada sin deformar los bordes, para tablones largos y bajos
 function Tinta.tablon(pieza, color, props, parent)
 	local i = Tinta.dojo(pieza, color, props)
+	if i.Image == Tinta.GARRA then i.Parent=parent return i end
 	local s = i.ImageRectSize
 	i.ScaleType, i.SliceCenter, i.SliceScale = Enum.ScaleType.Slice, Rect.new(s.X * 0.14, s.Y * 0.3, s.X * 0.86, s.Y * 0.7), 0.3
 	i.Parent = parent
@@ -147,7 +165,7 @@ function Tinta.boton(b, apagada, encendida, margen)
 	local m = margen or 0
 	local off = Tinta.tablon(apagada or "oscura", nil, {Name = "Placa", Size = UDim2.new(1, m, 1, 4), ZIndex = 1}, b)
 	local on = Tinta.tablon(encendida or "laca", nil, {Name = "Laca", Size = UDim2.new(1, m, 1, 4), ZIndex = 1, Visible = false}, b)
-	local brasa = Tinta.tablon("tablonbrasa", Color3.fromRGB(150, 255, 170), {Name = "Brasa", Size = UDim2.new(1, m, 1, 4), ZIndex = 2, ImageTransparency = 1}, b)
+	local brasa = Tinta.tablon("tablonbrasa", Color3.fromRGB(255, 206, 74), {Name = "Brasa", Size = UDim2.new(1, m, 1, 4), ZIndex = 2, ImageTransparency = 1}, b)
 	local l = Instance.new("TextLabel")
 	l.Name, l.BackgroundTransparency, l.AnchorPoint, l.Position, l.Size, l.ZIndex = "Letrero", 1, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.new(1, m - 8, 1, 0), 3
 	l.TextTruncate = Enum.TextTruncate.AtEnd
@@ -156,8 +174,8 @@ function Tinta.boton(b, apagada, encendida, margen)
 	local function copia()
 		l.Text, l.TextSize, l.FontFace, l.TextColor3 = b.Text, b.TextSize, b.FontFace, b.TextColor3
 		local c = b.BackgroundColor3
-		on.Visible = c.G > 0.45 and c.R < 0.3 and c.B < 0.4 -- el color JADE
-		if c.R > 0.5 and c.G < 0.25 then on.Visible, on.ImageRectOffset = true, Vector2.zero elseif not encendida then on.ImageRectOffset = Vector2.new(512, 0) end -- rojo: pide confirmación, en rubí
+		on.Visible = c == Color3.fromRGB(134,32,53) or c.G > 0.45 and c.R < 0.3 and c.B < 0.4 -- el color JADE
+		if on.Image == Tinta.GARRA then on.Visible = on.Visible or (c.R > 0.5 and c.G < 0.25) elseif c.R > 0.5 and c.G < 0.25 then on.Visible, on.ImageRectOffset = true, Vector2.zero elseif not encendida then on.ImageRectOffset = Vector2.new(512, 0) end -- rojo: pide confirmación, en rubí
 		off.Visible = not on.Visible
 	end
 	for _, p in ipairs({"Text", "TextSize", "FontFace", "TextColor3", "BackgroundColor3"}) do b:GetPropertyChangedSignal(p):Connect(copia) end
@@ -532,7 +550,7 @@ end
 -- o = {bola (esfera de n estrellas a la izquierda), color (siempre encendido), libre (sin placa hasta que lo señalas), izquierda}
 function Tinta.corte(b, o)
 	o = o or {}
-	local MATE, VIVO = Color3.fromRGB(30, 36, 33), Color3.fromRGB(74, 88, 80)
+	local MATE, VIVO = Color3.fromRGB(19, 39, 74), Color3.fromRGB(210, 156, 48)
 	b.BackgroundTransparency, b.TextTransparency, b.AutoButtonColor = 1, 1, false
 	local placa = Tinta.placa("placa", MATE, {Name = "Placa", ZIndex = 1}, b)
 	local brasa = Tinta.placa("placa", Color3.new(1, 1, 1), {Name = "Brasa", ZIndex = 2, ImageTransparency = 1}, b)
@@ -558,14 +576,14 @@ function Tinta.corte(b, o)
 		local si = o.color ~= nil or rojo or (c.G > 0.45 and c.R < 0.3 and c.B < 0.4)
 		placa.ImageColor3 = rojo and Color3.fromRGB(176, 24, 34) or si and (o.color or Color3.fromRGB(16, 78, 49)) or encima and Color3.fromRGB(44, 54, 49) or MATE
 		filo.ImageColor3 = (o.color and Tinta.HUESO) or si and Tinta.JADE2 or encima and Tinta.HUESO or VIVO
-		if o.oro and not rojo then
-			placa.ImageColor3 = o.color or si and o.oro or encima and Color3.fromRGB(40,67,112) or Color3.fromRGB(19,39,74)
-			filo.ImageColor3 = encima and Tinta.HUESO or o.oro
+		if o.templo and not rojo then
+			placa.ImageColor3 = o.color or si and Tinta.JADE2 or encima and Color3.fromRGB(40,67,112) or MATE
+			filo.ImageColor3 = encima and Tinta.HUESO or Tinta.JADE2
 		end
 		local ver = not o.libre or si or encima
 		placa.Visible, filo.Visible = ver, ver
 		if bola and not o.color then bola.ImageColor3 = (si or encima) and Color3.new(1, 1, 1) or Color3.fromRGB(188, 180, 176) end
-		l.TextColor3 = o.oro and si and not rojo and Color3.fromRGB(9,19,43) or (si or encima) and Tinta.HUESO or b.TextColor3
+		l.TextColor3 = o.templo and si and not rojo and Tinta.INK or (si or encima) and Tinta.HUESO or b.TextColor3
 	end
 	for _, p in ipairs({"Text", "TextSize", "FontFace", "TextColor3", "BackgroundColor3"}) do b:GetPropertyChangedSignal(p):Connect(pinta) end
 	pinta()

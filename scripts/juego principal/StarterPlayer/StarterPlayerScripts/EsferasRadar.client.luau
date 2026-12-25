@@ -13,7 +13,7 @@ local altar = workspace:WaitForChild("Mapa"):WaitForChild("AltarEsferas", 1e6)
 local take = RS:WaitForChild("KamehamehaRemotes"):WaitForChild("EsferaCoger")
 
 local RANGE = 260 -- studs que abarca el radar; lo que esté más lejos se queda en el borde
-local INK, CREAM = Color3.fromRGB(8, 9, 12), Color3.fromRGB(240, 238, 230)
+local INK, CREAM = Color3.fromRGB(9, 19, 43), Color3.fromRGB(255, 244, 212)
 local TITLE = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 local BODY  = Font.new("rbxasset://fonts/families/TitilliumWeb.json", Enum.FontWeight.Bold)
 local C = Vector2.new(0.5, 0.5)
@@ -75,7 +75,7 @@ end
 
 -- ═════ Radar ═════
 local gui = make("ScreenGui", {Name = "RadarEsferas", ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 3}, player:WaitForChild("PlayerGui"))
-local box = make("TextButton", {Name = "Radar", Position = UDim2.fromOffset(14, 128), Size = UDim2.fromOffset(112, 112), BackgroundColor3 = Color3.fromRGB(52, 56, 64), AutoButtonColor = false, Text = "", BorderSizePixel = 0}, gui)
+local box = make("TextButton", {Name = "Radar", Position = UDim2.fromOffset(14, 128), Size = UDim2.fromOffset(112, 112), BackgroundColor3 = Color3.fromRGB(38, 63, 103), AutoButtonColor = false, Text = "", BorderSizePixel = 0}, gui)
 local boxScale = make("UIScale", {Scale = 1}, box)
 box.BackgroundTransparency = 1
 local Tinta = require(script.Parent:WaitForChild("Kamehameha"):WaitForChild("Tinta"))

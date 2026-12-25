@@ -91,23 +91,23 @@ local function TW(obj, props, t, sty, dir)
 end
 
 local C = { -- tinta, hueso y un solo naranja (el del dogi)
-	panel       = Color3.fromRGB(18, 16, 14),
-	card        = Color3.fromRGB(36, 32, 28),
-	cardHover   = Color3.fromRGB(62, 56, 49),
-	text        = Color3.fromRGB(240, 232, 214),
-	dim         = Color3.fromRGB(168, 160, 146),
-	cyan        = Color3.fromRGB(112, 214, 150), -- acento
-	empty       = Color3.fromRGB(72, 65, 57),
+	panel       = Color3.fromRGB(9, 19, 43),
+	card        = Color3.fromRGB(19, 39, 74),
+	cardHover   = Color3.fromRGB(38, 63, 103),
+	text        = Color3.fromRGB(255, 244, 212),
+	dim         = Color3.fromRGB(187, 204, 229),
+	cyan        = Color3.fromRGB(255, 196, 54), -- acento
+	empty       = Color3.fromRGB(67, 89, 128),
 	good        = Color3.fromRGB(170, 240, 120),
 	warn        = Color3.fromRGB(255, 140, 124),
-	tabInactive = Color3.fromRGB(36, 32, 28),
-	equipped    = Color3.fromRGB(34, 132, 82),
-	dark        = Color3.fromRGB(10, 9, 8),
+	tabInactive = Color3.fromRGB(19, 39, 74),
+	equipped    = Color3.fromRGB(134, 32, 53),
+	dark        = Color3.fromRGB(9, 19, 43),
 	-- la ficha de papel
-	ink         = Color3.fromRGB(240, 232, 214),
-	inkSoft     = Color3.fromRGB(168, 160, 146),
-	paper       = Color3.fromRGB(18, 16, 14),
-	orange      = Color3.fromRGB(34, 132, 82),
+	ink         = Color3.fromRGB(255, 244, 212),
+	inkSoft     = Color3.fromRGB(187, 204, 229),
+	paper       = Color3.fromRGB(9, 19, 43),
+	orange      = Color3.fromRGB(134, 32, 53),
 	red         = Color3.fromRGB(164, 36, 30),
 }
 local NUNITO = "rbxasset://fonts/families/TitilliumWeb.json"
@@ -203,9 +203,9 @@ local function placa(nombre, orden)
 	local function capa(pieza, color, z, tr) return Tinta.tablon(pieza, color, {Position = UDim2.new(0.5, 11, 0.5, 0), Size = UDim2.new(1, -18, 1, 4), ZIndex = z, ImageTransparency = tr or 0}, cuelga) end
 	local s = {button = btn, cuelga = cuelga}
 	s.tabla = capa("tablon" .. (orden % 3 + 1), nil, 1)
-	s.fill = nivel(capa("tablonlleno", Color3.fromRGB(168, 240, 140), 2, 0.1)) -- la carga enciende las escamas, como a él
-	s.cd = nivel(capa("tablonlleno", Color3.fromRGB(70, 86, 80), 3, 0.35))
-	s.brasa = capa("tablonbrasa", Color3.fromRGB(150, 255, 170), 4, 1)
+	s.fill = nivel(capa("tablonlleno", Color3.fromRGB(255, 205, 78), 2, 0.1)) -- la carga enciende las escamas, como a él
+	s.cd = nivel(capa("tablonlleno", Color3.fromRGB(38, 63, 103), 3, 0.35))
+	s.brasa = capa("tablonbrasa", Color3.fromRGB(255, 206, 74), 4, 1)
 	-- la tecla va en una esfera del dragón; el aro lleva el color de lo que es
 	s.bola = Tinta.dojo("bola", nil, {Name = "Esfera", Position = UDim2.new(0, 24, 0.5, 0), Size = UDim2.fromOffset(42, 42), ZIndex = 5}, cuelga)
 	s.sello = Tinta.dojo("aro", C.dim, {Name = "Aro", Position = UDim2.new(0, 24, 0.5, 0), Size = UDim2.fromOffset(43, 43), ZIndex = 6}, cuelga)
@@ -512,12 +512,12 @@ local cardRefs = {} -- las tarjetas de técnicas (se llenan más abajo)
 
 -- ── Cabecera: páginas y cerrar ──
 local nav = make("Frame", {Name = "Paginas", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 10), Size = UDim2.fromOffset(640, 44), BackgroundTransparency = 1, ZIndex = 6}, panel)
-local navLayout = make("UIListLayout", {FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 26), SortOrder = Enum.SortOrder.LayoutOrder}, nav)
+local navLayout = make("UIListLayout", {FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 14), SortOrder = Enum.SortOrder.LayoutOrder}, nav)
 local function navButton(i, title, onClick)
-	local b = make("TextButton", {Name = title, LayoutOrder = i, Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, Text = title,
+	local b = make("TextButton", {Name = title, LayoutOrder = i, Size = UDim2.new(0, i == 2 and 166 or 138, 1, 0), BackgroundTransparency = 1, Text = title,
 		FontFace = F.title, TextSize = 25, TextColor3 = C.text, AutoButtonColor = false}, nav)
 	b.BackgroundColor3 = C.card
-	local traje = Tinta.boton(b, "tablon" .. (i % 3 + 1), "laca", 34) -- cada página es una placa de escamas; la abierta, laca encendida
+	local traje = Tinta.boton(b, "tablon" .. (i % 3 + 1), "laca", 0) -- cada página es una placa de escamas; la abierta, laca encendida
 	local grow = make("UIScale", {Scale = 1}, b)
 	b.MouseEnter:Connect(function() TW(grow, {Scale = 1.08}, 0.15, ES.Back) end)
 	b.MouseLeave:Connect(function() TW(grow, {Scale = 1}, 0.15) end)
@@ -681,7 +681,7 @@ local function gearSlot(order, slotId)
 	local b = make("TextButton", {Name = slotId, LayoutOrder = order, Size = UDim2.fromOffset(slotId == TRANSFORM_SLOT and 104 or 86, 90), BackgroundTransparency = 1, Text = "", AutoButtonColor = false}, loadout)
 	local holder = make("Frame", {AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 22), Size = UDim2.new(1, 0, 0, 58), BackgroundTransparency = 1}, b)
 	Tinta.dojo("tabla" .. (order * 2 % 3 + 1), nil, {Name = "Tabla", ZIndex = 0}, holder)
-	local brasa = Tinta.dojo("brasa", Color3.fromRGB(150, 255, 170), {Name = "Brasa", ZIndex = 1, ImageTransparency = 1}, holder)
+	local brasa = Tinta.dojo("brasa", Color3.fromRGB(255, 206, 74), {Name = "Brasa", ZIndex = 1, ImageTransparency = 1}, holder)
 	local bola = Tinta.dojo("bola", nil, {Name = "Esfera", ZIndex = 3}, b)
 	local cordon = Tinta.dojo("aro", C.dim, {Name = "Aro", ZIndex = 3}, b)
 	local tag = text(b, {AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(60, 22), FontFace = F.title, TextColor3 = Color3.fromRGB(74, 10, 4), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4})
@@ -708,6 +708,7 @@ local board = make("Frame", {Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.
 corner(board, 6)
 board.BackgroundTransparency = 0.03
 Menu.boardFrame = board
+make("UIStroke",{Color=C.cyan,Thickness=2},board)
 local vivoRuge = Tinta.vivo("ruge", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), Size = UDim2.fromOffset(1000, 507), ZIndex = 1}, function() return panel.Visible and boardHolder.Visible end, board) -- Shenlong rugiendo detrás de Controles y Progreso
 sheen(board, 1, 0.6)
 
@@ -893,7 +894,7 @@ local cards = {}
 local cardsByCategory = {}
 for _, cat in ipairs(categories) do cardsByCategory[cat.id] = {} end
 
-local C_MADERA = Color3.fromRGB(196, 190, 184) -- los tablones sin elegir, algo apagados
+local C_MADERA = Color3.fromRGB(166, 194, 238) -- los tablones sin elegir, algo apagados
 local function showDetail(id)
 	local ab = Abilities.get(id)
 	if not ab then return end
@@ -970,8 +971,8 @@ for i, ab in ipairs(Abilities.list) do
 	local btn = make("TextButton", {Name = ab.id, LayoutOrder = i, BackgroundColor3 = C.card, AutoButtonColor = false, Text = "", Visible = (cat == activeTab)}, list)
 	corner(btn, 5)
 	btn.BackgroundTransparency = 1
-	local madera = Tinta.dojo("tablon" .. (i % 3 + 1), C_MADERA, {Name = "Madera", Size = UDim2.new(1, 6, 1, 6), ZIndex = 0}, btn)
-	local brasa = Tinta.dojo("tablonbrasa", Color3.fromRGB(150, 255, 170), {Name = "Brasa", Size = UDim2.new(1, 6, 1, 6), ImageTransparency = 1, ZIndex = 1}, btn)
+	local madera = Tinta.dojo("tablon" .. (i % 3 + 1), C_MADERA, {Name = "Madera", Size = UDim2.new(1, -2, 1, -2), ZIndex = 0}, btn)
+	local brasa = Tinta.dojo("tablonbrasa", Color3.fromRGB(255, 206, 74), {Name = "Brasa", Size = UDim2.new(1, -2, 1, -2), ImageTransparency = 1, ZIndex = 1}, btn)
 	sheen(btn, 1, 0.5, 0)
 	local st = stroke(btn, C.dark, 0, 1)
 	local wash = make("Frame", {Name = "Color", Visible = false, Size = UDim2.fromScale(1, 1), BackgroundColor3 = ab.color, BorderSizePixel = 0}, btn) -- la luz de la técnica entra por la izquierda

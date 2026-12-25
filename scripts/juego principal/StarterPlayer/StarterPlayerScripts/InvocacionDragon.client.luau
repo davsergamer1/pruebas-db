@@ -35,7 +35,7 @@ local ORO = Color3.fromRGB(255, 205, 96)
 local F_VUELA, F_CIELO, F_LLEGAN, F_ESTALLA, F_SUELO = 1.55, 3.5, 4.75, 5.4, 6.3
 local LEJOS = 430 -- cuánto vuela antes de deshacerse
 local function alcanza(ext) return (-45 + math.sqrt(2025 + 320 * ext)) / 160 end -- cuándo ha volado «ext» studs (45v + 80v²)
-local INK, CREAM, ORANGE = Color3.fromRGB(8, 9, 12), Color3.fromRGB(240, 238, 230), Color3.fromRGB(255, 124, 28)
+local INK, CREAM, ORANGE = Color3.fromRGB(9, 19, 43), Color3.fromRGB(255, 244, 212), Color3.fromRGB(255, 124, 28)
 local TITLE = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 local BODY  = Font.new("rbxasset://fonts/families/TitilliumWeb.json", Enum.FontWeight.Bold)
 local C = Vector2.new(0.5, 0.5)

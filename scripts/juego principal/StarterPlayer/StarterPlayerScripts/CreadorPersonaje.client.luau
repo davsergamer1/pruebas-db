@@ -23,8 +23,8 @@ local TITULO = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight
 local TEXTO = Font.new("rbxasset://fonts/families/TitilliumWeb.json", Enum.FontWeight.SemiBold)
 local rgb, V, CFA = Color3.fromRGB, Vector3.new, CFrame.Angles
 -- los colores de Shenlong: tinta, hueso, jade y rubí: colores planos y esquinas rectas
-local ORO, CREMA, GRIS, BLANCO, NEGRO = rgb(112, 214, 150), rgb(240, 232, 214), rgb(168, 160, 146), Color3.new(1, 1, 1), Color3.new()
-local TINTA, TINTA2, TINTA3, JADE = rgb(18, 16, 14), rgb(36, 32, 28), rgb(62, 56, 49), rgb(34, 132, 82)
+local ORO, CREMA, GRIS, BLANCO, NEGRO = rgb(255, 196, 54), rgb(255, 244, 212), rgb(187, 204, 229), Color3.new(1, 1, 1), Color3.new()
+local TINTA, TINTA2, TINTA3, JADE = rgb(9, 19, 43), rgb(19, 39, 74), rgb(38, 63, 103), rgb(34, 132, 82)
 
 local function new(c, p, padre)
 	local o = Instance.new(c)
@@ -241,11 +241,14 @@ local function abrir(datosPrevios, desdeMenu) -- desdeMenu: se abrió desde el m
 	Tinta.lomo("izq", {Position = UDim2.new(0, 610, 0.5, 0), Size = UDim2.fromOffset(1000, 1150), ZIndex = 0, Active = true}, lienzo, "humo")
 	local lomoDer = Tinta.lomo("der", {Position = UDim2.new(1, 90, 0.5, 0), Size = UDim2.fromOffset(1000, 1150), ZIndex = 0}, lienzo, "humo")
 	local izq = new("Frame", {Position = UDim2.fromOffset(22, 0), Size = UDim2.new(0, 436, 1, -14), BackgroundTransparency = 1}, lienzo)
-	local titulo = letra(izq, "", 58, CREMA, 2, 6, 1, 66, TITULO)
+	local titulo = letra(izq, "", 58, CREMA, 16, 4, 0.94, 66, TITULO)
+	local cabecera = new("Frame", {Name="Cabecera", BackgroundColor3=rgb(115,21,45), BorderSizePixel=0, Position=UDim2.fromOffset(0,3), Size=UDim2.new(0,436,0,66), ZIndex=0}, titulo.Parent)
+	new("UIStroke", {Color=ORO, Thickness=2}, cabecera)
 	Tinta.rotula(titulo)
 	local pistaTxt = letra(izq, "", 20, GRIS, 2, 74, 1, 26)
 	local caja = panel({Position = UDim2.fromOffset(0, 114), Size = UDim2.new(1, 0, 1, -114)}, izq)
-	caja.BackgroundTransparency = 1 -- el fondo es el lomo de Shenlong
+	caja.BackgroundTransparency = 0.18
+	new("UIStroke", {Color=rgb(156,121,60),Thickness=1},caja) -- el fondo es el lomo de Shenlong
 	local subs = new("Frame", {Position = UDim2.fromOffset(14, 12), Size = UDim2.new(1, -28, 0, 42), BackgroundTransparency = 1}, caja)
 	new("UIListLayout", {FillDirection = Enum.FillDirection.Horizontal, HorizontalFlex = Enum.UIFlexAlignment.Fill, Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder}, subs)
 	local lista = new("ScrollingFrame", {BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 5, ScrollBarImageColor3 = ORO, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y}, caja)
@@ -263,7 +266,9 @@ local function abrir(datosPrevios, desdeMenu) -- desdeMenu: se abrió desde el m
 	-- ═════ Derecha: ficha de la raza y vista de las transformaciones ═════
 	local ficha = panel({AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -24, 0.5, 22), Size = UDim2.fromOffset(330, 392)}, lienzo)
 	new("UIPadding", {PaddingLeft = UDim.new(0, 20), PaddingRight = UDim.new(0, 18), PaddingTop = UDim.new(0, 12)}, ficha)
-	ficha.BackgroundTransparency = 1 -- el fondo es el lomo
+	ficha.BackgroundTransparency = 0.12
+	new("UIStroke", {Color=ORO, Thickness=1.5}, ficha)
+	new("Frame",{Position=UDim2.fromOffset(-19,-11),Size=UDim2.new(1,36,0,58),BackgroundColor3=rgb(115,21,45),BorderSizePixel=0,ZIndex=0},ficha) -- el fondo es el lomo
 	local nombre = letra(ficha, "", 40, CREMA, 0, 0, 1, 44, TITULO)
 	Tinta.rotula(nombre)
 	local frase = letra(ficha, "", 19, CREMA, 0, 46, 1, 48)
@@ -290,7 +295,8 @@ local function abrir(datosPrevios, desdeMenu) -- desdeMenu: se abrió desde el m
 		end
 	end
 	local transf = panel({AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -24, 0.5, 22), Size = UDim2.fromOffset(292, 486), Visible = false}, lienzo)
-	transf.BackgroundTransparency = 1
+	transf.BackgroundTransparency = 0.12
+	new("UIStroke", {Color=ORO, Thickness=1.5}, transf)
 	Tinta.rotula(letra(transf, "TRANSFORMACIONES", 26, CREMA, 18, 10, 0.88, 32, TITULO))
 	letra(transf, "Mira cómo se te verá el pelo", 18, GRIS, 18, 40, 1, 24)
 	local cajaF = new("Frame", {Position = UDim2.fromOffset(16, 74), Size = UDim2.new(1, -32, 1, -84), BackgroundTransparency = 1}, transf)
@@ -351,14 +357,14 @@ local function abrir(datosPrevios, desdeMenu) -- desdeMenu: se abrió desde el m
 			if alListo then alListo(c) end
 		end)
 	end
-	local FONDO_T = rgb(84, 77, 69) -- gris cálido: se distinguen el pelo negro y la ropa oscura
+	local FONDO_T = rgb(58, 79, 115) -- gris cálido: se distinguen el pelo negro y la ropa oscura
 	local function tarjeta(padre, orden, texto, elegida, alPulsar)
 		local b = new("TextButton", {Name = "T" .. orden, LayoutOrder = orden, Text = "", AutoButtonColor = false, BackgroundTransparency = 1, BorderSizePixel = 0}, padre)
 		-- placa plana con un foco de luz detrás de la miniatura; la elegida lleva filo de jade y el nombre sobre una placa
-		local placa = Tinta.placa("placa", rgb(30, 36, 33), {Name = "Placa", ZIndex = 0}, b)
+		local placa = Tinta.placa("placa", rgb(19, 39, 74), {Name = "Placa", ZIndex = 0}, b)
 		local foco2 = new("ImageLabel", {Name = "Foco", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -12), Size = UDim2.new(1.05, 0, 1.05, 0), SizeConstraint = Enum.SizeConstraint.RelativeYY, BackgroundTransparency = 1, Image = "rbxassetid://99460286821467", ImageColor3 = FONDO_T, ImageTransparency = 0.1, ZIndex = 1}, b)
-		local brasa = Tinta.placa("filo", rgb(74, 88, 80), {Name = "Filo", ZIndex = 5}, b)
-		local laca = Tinta.placa("placa", JADE, {Name = "PlacaNombre", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.new(1, -28, 0, 25), ZIndex = 3}, b)
+		local brasa = Tinta.placa("filo", rgb(210, 156, 48), {Name = "Filo", ZIndex = 5}, b)
+		local laca = Tinta.placa("placa", ORO, {Name = "PlacaNombre", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.new(1, -28, 0, 25), ZIndex = 3}, b)
 		b.ClipsDescendants = true
 		local talla = new("UIScale", {}, b)
 		local t = new("TextLabel", {Name = "Texto", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 32), BackgroundTransparency = 1, Text = texto, FontFace = TITULO, TextSize = 19, TextColor3 = CREMA, ZIndex = 4}, b)
@@ -366,13 +372,15 @@ local function abrir(datosPrevios, desdeMenu) -- desdeMenu: se abrió desde el m
 		local on
 		local function poner()
 			on = elegida()
-			laca.Visible, brasa.ImageColor3 = on, on and ORO or rgb(54, 66, 60)
+			t.TextColor3 = on and TINTA or CREMA
+			t.TextStrokeTransparency = on and 1 or 0.5
+			laca.Visible, brasa.ImageColor3 = on, on and ORO or rgb(143, 111, 58)
 		end
 		poner()
 		local function encima(si)
 			tw(talla, 0.14, {Scale = si and 1.03 or 1})
 			if on then return end
-			placa.ImageColor3, brasa.ImageColor3 = si and rgb(48, 58, 53) or rgb(30, 36, 33), si and CREMA or rgb(54, 66, 60)
+			placa.ImageColor3, brasa.ImageColor3 = si and rgb(41, 71, 119) or rgb(19, 39, 74), si and CREMA or rgb(143, 111, 58)
 		end
 		b.SelectionGained:Connect(function() encima(true) end)
 		b.SelectionLost:Connect(function() encima(false) end)
@@ -462,7 +470,7 @@ local function abrir(datosPrevios, desdeMenu) -- desdeMenu: se abrió desde el m
 				local s = filo(q, CREMA, 2)
 				local function poner()
 					local n = d[campo]
-					q.BackgroundColor3 = i <= n and JADE or TINTA3
+					q.BackgroundColor3 = i <= n and ORO or TINTA3
 					s.Transparency = i == n and 0 or 1
 					v.Text = x[3][n]
 				end
@@ -570,7 +578,7 @@ local function abrir(datosPrevios, desdeMenu) -- desdeMenu: se abrió desde el m
 		grupo[paso] = g
 		actual = pag
 		titulo.Text, pistaTxt.Text = P[2], P[3]
-		titulo.TextSize = 58
+		titulo.TextSize = 50
 		if paso == 7 then -- al final, tu nombre
 			titulo.Text = Tinta.mayus(player.DisplayName)
 			titulo.TextSize = math.floor(58 * math.min(1, 15 / utf8.len(player.DisplayName)))
@@ -588,7 +596,7 @@ local function abrir(datosPrevios, desdeMenu) -- desdeMenu: se abrió desde el m
 			for i, n in ipairs(Personaje.SEXOS) do
 				local on = d.sexo == i
 				local b = new("TextButton", {Name = "Sexo" .. i, LayoutOrder = i, Size = UDim2.new(0, 60, 1, 0), BackgroundColor3 = on and JADE or TINTA2, Text = n, FontFace = TITULO, TextSize = 20, TextColor3 = on and CREMA or GRIS, BorderSizePixel = 0}, subs)
-				Tinta.corte(b)
+				Tinta.corte(b, {templo = true})
 				b.Activated:Connect(function()
 					if d.sexo == i then return end
 					-- el cuerpo es el mismo: solo cambian el pelo y la cara, si los que lleva no son de los que se ofrecen
@@ -606,7 +614,7 @@ local function abrir(datosPrevios, desdeMenu) -- desdeMenu: se abrió desde el m
 			for i, n in ipairs(P[5]) do
 				local on = i == g
 				local b = new("TextButton", {Name = "Sub" .. i, LayoutOrder = i, Size = UDim2.new(0, 60, 1, 0), BackgroundColor3 = on and JADE or TINTA2, Text = n, FontFace = TITULO, TextSize = #P[5] > 4 and 17 or 20, TextColor3 = on and CREMA or GRIS, BorderSizePixel = 0}, subs)
-				Tinta.corte(b)
+				Tinta.corte(b, {templo = true})
 				b.Activated:Connect(function()
 					if g == i then return end
 					grupo[paso] = i
@@ -649,7 +657,7 @@ local function abrir(datosPrevios, desdeMenu) -- desdeMenu: se abrió desde el m
 		ficha.Visible = paso == 1 or paso == 7
 		transf.Visible = paso == 3 and razaDe().pelo and not pag.rasgo
 		tw(lomoDer, 0.4, {Position = UDim2.new(1, ficha.Visible and -490 or transf.Visible and -440 or 90, 0.5, 0)}, Enum.EasingStyle.Quint)
-		cartelGui.Enabled = paso == 1 or paso == 7
+		cartelGui.Enabled = false
 		if transf.Visible then
 			verFormas()
 			local pelo, color = d.pelo, d.colorPelo
@@ -696,16 +704,16 @@ local function abrir(datosPrevios, desdeMenu) -- desdeMenu: se abrió desde el m
 	end
 
 	-- ═════ Botones de abajo ═════
-	local abajo = new("Frame", {AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -24, 1, -14), Size = UDim2.fromOffset(716, 60), BackgroundTransparency = 1}, lienzo)
+	local abajo = new("Frame", {Name="Acciones", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -24, 1, -14), Size = UDim2.fromOffset(716, 60), BackgroundTransparency = 1}, lienzo)
 	new("UIListLayout", {FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder}, abajo)
 	local function boton(orden, txt, ancho, a, tam)
 		local o = new("TextButton", {Name = "Boton" .. orden, LayoutOrder = orden, Size = UDim2.fromOffset(ancho, orden == 4 and 60 or 50), BackgroundColor3 = a, Text = "", BorderSizePixel = 0}, abajo)
-		local piezas = Tinta.corte(o, orden == 4 and {bola = 4, color = rgb(160, 20, 30)} or nil)
-		if orden == 4 then 			piezas.brasa.ImageColor3 = rgb(236, 52, 48)
+		local piezas = Tinta.corte(o, orden == 4 and {templo = true, bola = 4, color = rgb(255, 210, 32)} or {templo = true})
+		if orden == 4 then 			piezas.brasa.ImageColor3 = rgb(255, 230, 105)
 			o.MouseEnter:Connect(function() tw(piezas.brasa, 0.15, {ImageTransparency = 0}) end)
 			o.MouseLeave:Connect(function() tw(piezas.brasa, 0.15, {ImageTransparency = 1}) end)
 		end
-		return o, Tinta.rotula(new("TextLabel", {Position = UDim2.fromOffset(orden == 4 and 66 or 8, 0), Size = UDim2.new(1, orden == 4 and -78 or -16, 1, 0), BackgroundTransparency = 1, Text = txt, FontFace = TITULO, TextSize = tam, TextColor3 = CREMA, ZIndex = 4}, o))
+		return o, Tinta.rotula(new("TextLabel", {Position = UDim2.fromOffset(orden == 4 and 66 or 8, 0), Size = UDim2.new(1, orden == 4 and -78 or -16, 1, 0), BackgroundTransparency = 1, Text = txt, FontFace = TITULO, TextSize = tam, TextColor3 = orden == 4 and TINTA or CREMA, ZIndex = 4}, o))
 	end
 	atras, atrasTxt = boton(1, "ATRÁS", 122, TINTA2, 21)
 	local azar = boton(2, "AL AZAR", 122, TINTA2, 21)

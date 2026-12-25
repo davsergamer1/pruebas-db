@@ -48,7 +48,7 @@ local SIZES = {
 	tall    = {paper = 560, pad = 20, head = 98, row = 92, orb = 54, name = 28, sub = 16, num = 50, btn = 50, bar = 20, barY = 62, points = 34},
 }
 
-local HUESO, APAGADA = Color3.fromRGB(240, 232, 214), Color3.fromRGB(70, 62, 56)
+local HUESO, APAGADA = Color3.fromRGB(255, 244, 212), Color3.fromRGB(70, 62, 56)
 
 function Stats.Init(Menu, env)
 	local Tinta = env.Tinta
