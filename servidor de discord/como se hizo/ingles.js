@@ -67,7 +67,7 @@ async function nombres(aguanta) {
     ['soporte', JADE, [T(`**Need a hand?** Pick an option and a private room opens with the team.`), fila(boton(2, 'ticket:bug', 'Game bug', '🐛'), boton(2, 'ticket:report', 'Report someone', '🚨'), boton(2, 'ticket:help', 'I need help', '🫘'), boton(2, 'ticket:other', 'Something else', '✉️')), T('-# One ticket at a time. The team keeps a private copy of the conversation.')]],
     ['general', JADE, [T(`**Pull up a chair, Roshi is making tea.** Talk about anything here.`)], null],
     ['capturas', JADE, [T(`**Share your screenshots, clips and art.** If it is not yours, say whose it is.`)], null],
-    ['memes', JADE, [T(`**If the Ozaru laughs, it counts.** Never make fun of members.`)], null],
+    ['memes', JADE, [T(`**If the Ozaru laughs, it counts.** Never make fun of members.`)], 'ozaru_memes.jpg'],
     ['teorias', JADE, [T(`**Shows, movies, manga and theories.** Hide spoilers like this: \`||spoiler||\``)], null],
     ['ingles', JADE, [T(`**English universe.** ¿Hablas español? Ve a ${M('espanol')}.`)], null],
     ['espanol', JADE, [T(`**Universo en español.** English? Go to ${M('ingles')}.`)], null],
