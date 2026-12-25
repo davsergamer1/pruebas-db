@@ -405,9 +405,18 @@ cmd{id = "clima", grupo = "Mundo", uso = "/clima <lluvia | sol | normal>", texto
 	Lighting:SetAttribute("ProbarClima", v[c])
 	return true, "Clima: " .. c
 end}
-cmd{id = "mono", grupo = "Mundo", uso = "/mono", texto = "Llama al Ozaru en su desierto (10 minutos o hasta que caiga)", run = function()
+cmd{id = "mono", grupo = "Mundo", uso = "/mono [vegeta | bardock | baby]", texto = "Llama al Ozaru en su desierto (10 minutos o hasta que caiga)", run = function(_, a)
 	local npcs = workspace:FindFirstChild("NPCs")
 	if npcs and npcs:FindFirstChild("GranMono") then return false, "El Ozaru ya está en el desierto" end
+	local cual
+	if a[1] then
+		for _, v in ipairs(game:GetService("ServerStorage").Plantillas.OzaruVariantes:GetChildren()) do
+			if v.Name:lower() == a[1]:lower() then cual = v end
+		end
+		if not cual then return false, "Uso: /mono, o /mono vegeta, bardock o baby" end
+		if cual:GetAttribute("Bloqueado") and not game:GetService("RunService"):IsStudio() then return false, "Ese Ozaru sigue bloqueado: solo se prueba en Studio" end
+	end
+	workspace:SetAttribute("MonoVariante", cual and cual.Name or nil)
 	workspace:SetAttribute("MonoAdmin", workspace:GetServerTimeNow() + 600)
 	return true, "El Ozaru ha despertado (/zona mono)"
 end}

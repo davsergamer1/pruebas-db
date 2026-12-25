@@ -286,15 +286,15 @@ local LENGTH = {pisoton = 1.9, golpe = 1.4, salto = 2.8, entrada = 5.1, furia = 
 local FIELDS = {"lean", "twist", "roll", "head", "aL", "aR", "oL", "oR", "legL", "legR", "down", "eL", "eR", "fL", "fR", "abre", "jaw", "cola"}
 local FROM_ROOT, FROM_TORSO = {"Cadera", "MusloIzq", "MusloDer"}, {"Cuello", "HombroIzq", "HombroDer"}
 -- El cuerpo que se ve (modelo "Ozaru") son mallas con huesos sueltos: aquí se calcula dónde va cada hueso, en el espacio de la raíz.
--- Las piezas viejas siguen ahí, invisibles, para recibir los golpes. Medidas iguales que en ServerStorage.TallerOzaru
+-- Las piezas viejas siguen ahí, invisibles, para recibir los golpes. Cada modelo trae sus medidas en atributos:
+-- R_<hueso> (articulación en reposo, con los pies en y = 0), Paso (tramo de cola), BrazoReposo, BocaCierra y BocaAbre
 local OFF = Vector3.new(0, -30.2, 6.2)
-local REPOSO = {Cadera = Vector3.new(0, 15.5, 1.2), Pecho = Vector3.new(0, 21, 1), Cabeza = Vector3.new(0, 31.6, -0.6), Mandibula = Vector3.new(0, 32.6, -2.2)}
-for n, p in pairs({Hombro = Vector3.new(8.4, 27.6, 0.6), Codo = Vector3.new(13, 20.4, 1.6), Mano = Vector3.new(16.6, 13.6, -0.6), Muslo = Vector3.new(4.2, 13.8, 0.9), Rodilla = Vector3.new(6.0, 7.6, -0.9), Pie = Vector3.new(6.4, 2.3, 1.2)}) do
-	REPOSO[n .. "D"], REPOSO[n .. "I"] = p, Vector3.new(-p.X, p.Y, p.Z)
-end
-for n, p in pairs(REPOSO) do REPOSO[n] = p + OFF end
-local NCOLA, PASOCOLA = 10, 3
+local HUESOS = {"Cadera", "Pecho", "Cabeza", "Mandibula", "C0"}
+for _, n in ipairs({"Hombro", "Codo", "Mano", "Muslo", "Rodilla", "Pie"}) do table.insert(HUESOS, n .. "D") table.insert(HUESOS, n .. "I") end
+local NCOLA = 10
 local ANG = CFrame.Angles
+local GIRO = ANG(0, math.pi, 0) -- las mallas importadas miran hacia atrás
+local VUELTA = GIRO:Inverse()
 local SIGUE = {{"Cadera", "Pecho"}, {"Cuello", "Cabeza", "Cadera"}, {"HombroIzq", "HombroI", "Cadera"}, {"HombroDer", "HombroD", "Cadera"}, {"MusloIzq", "MusloI"}, {"MusloDer", "MusloD"}} -- pieza invisible: hueso al que sigue y articulación madre
 local function marcoHueso(dir, polo) -- base con -Y a lo largo del hueso y -Z hacia donde dobla
 	local z = -(polo - dir * polo:Dot(dir)).Unit
@@ -304,19 +304,26 @@ local rig
 local function attach(m)
 	local root, torso, hum, vis = m:WaitForChild("HumanoidRootPart", 20), m:WaitForChild("Torso", 20), m:WaitForChild("Humanoid", 20), m:WaitForChild("Ozaru", 20)
 	if not (root and torso and hum and vis) then return end
-	local J, reposo = {}, {}
+	local J, reposo, R = {}, {}, {}
+	for _, n in ipairs(HUESOS) do
+		local p = vis:GetAttribute("R_" .. n)
+		if not p then print("GranMonoCliente: al Ozaru le falta la medida R_" .. n) return end
+		R[n] = p + OFF
+	end
+	local paso = vis:GetAttribute("Paso") or 3
 	for _, n in ipairs(FROM_ROOT) do J[n] = root:WaitForChild(n, 10) if not J[n] then return end end
 	for _, n in ipairs(FROM_TORSO) do J[n] = torso:WaitForChild(n, 10) if not J[n] then return end end
 	for _, s in ipairs(SIGUE) do
 		local j = J[s[1] ]
 		reposo[s[1] ] = (s[3] and reposo[s[3] ] or CFrame.identity) * j.C0 * j.C1:Inverse()
 	end
-	local r = {m = m, vis = vis, root = root, hum = hum, J = J, reposo = reposo, B = {}, bones = {}, smooth = root.CFrame, feet = root.Position, walk = 0, pose = {}, action = "", t0 = 0, done = 0, shown = 1, legs = m:GetAttribute("Pies") or 30}
+	local r = {R = R, paso = paso, brazo = vis:GetAttribute("BrazoReposo") or 0.35, cierra = vis:GetAttribute("BocaCierra") or 0, abre = vis:GetAttribute("BocaAbre") or 0.9, m = m, vis = vis, root = root, hum = hum, J = J, reposo = reposo, B = {}, bones = {}, smooth = root.CFrame, feet = root.Position, walk = 0, pose = {}, action = "", t0 = 0, done = 0, shown = 1, legs = m:GetAttribute("Pies") or 30}
 	for _, k in ipairs(FIELDS) do r.pose[k] = 0 end
 	local function hueso(b)
-		if not b:IsA("Bone") then return end
+		if not b:IsA("Bone") or b.Name == "Raiz" then return end
 		local n = tonumber(b.Name:match("^C(%d+)$"))
-		table.insert(r.bones, {b, b.Name, CFrame.new(-(n and Vector3.new(0, 0, n * PASOCOLA) + OFF or REPOSO[b.Name]))})
+		local p = n and R.C0 + Vector3.new(0, 0, n * paso) or R[b.Name]
+		if p then table.insert(r.bones, {b, b.Name, VUELTA * CFrame.new(-p)}) end
 	end
 	for _, b in ipairs(vis:GetDescendants()) do hueso(b) end
 	vis.DescendantAdded:Connect(hueso)
@@ -324,16 +331,16 @@ local function attach(m)
 end
 -- mueve los huesos. W = dónde está el cuerpo entero respecto a la raíz, sin contar lo agachado
 local function posar(r, p, W, now)
-	local B = r.B
+	local B, REPOSO = r.B, r.R
 	local body = W * CFrame.new(0, -p.down, 0)
 	B.Cadera = body * CFrame.new(REPOSO.Cadera) * ANG(p.lean * 0.45, p.twist * 0.4, p.roll)
 	B.Pecho = B.Cadera * CFrame.new(REPOSO.Pecho - REPOSO.Cadera) * ANG(p.lean * 0.55 + math.sin(now * 1.7) * 0.012, p.twist * 0.6, 0)
 	B.Cabeza = B.Pecho * CFrame.new(REPOSO.Cabeza - REPOSO.Pecho) * ANG(p.head - p.lean * 0.6, -p.twist * 0.6, 0)
-	B.Mandibula = B.Cabeza * CFrame.new(REPOSO.Mandibula - REPOSO.Cabeza) * ANG(-0.92 * p.jaw, 0, 0)
+	B.Mandibula = B.Cabeza * CFrame.new(REPOSO.Mandibula - REPOSO.Cabeza) * ANG(r.cierra - r.abre * p.jaw, 0, 0)
 	for _, k in ipairs({"D", "I"}) do
 		local s, R = k == "D" and 1 or -1, k == "D" and "R" or "L"
 		local hombro, codo, mano = REPOSO["Hombro" .. k], REPOSO["Codo" .. k], REPOSO["Mano" .. k]
-		B["Hombro" .. k] = B.Pecho * CFrame.new(hombro - REPOSO.Pecho) * ANG(p["a" .. R], 0, 0) * ANG(0, 0, s * (p["o" .. R] - 0.35))
+		B["Hombro" .. k] = B.Pecho * CFrame.new(hombro - REPOSO.Pecho) * ANG(p["a" .. R], 0, 0) * ANG(0, 0, s * (p["o" .. R] - r.brazo))
 		B["Codo" .. k] = B["Hombro" .. k] * CFrame.new(codo - hombro) * ANG(p["e" .. R], 0, 0)
 		B["Mano" .. k] = B["Codo" .. k] * CFrame.new(mano - codo) * ANG(0.12, 0, 0)
 		-- pierna: el pie manda y la rodilla se dobla lo que haga falta
@@ -356,12 +363,12 @@ local function posar(r, p, W, now)
 		B["Pie" .. k] = CFrame.new(A) * W.Rotation * ANG(-0.12 * aire, 0, 0)
 	end
 	-- cola: sale hacia atrás, cae un poco y se riza hacia arriba; se mece como un látigo lento
-	local c = B.Cadera * CFrame.new(0, -1.6, 4.4) * ANG(0.55 - 0.7 * p.cola, 0, 0)
+	local c = B.Cadera * CFrame.new(REPOSO.C0 - REPOSO.Cadera) * ANG(0.55 - 0.7 * p.cola, 0, 0)
 	for i = 0, NCOLA do
 		B["C" .. i] = c
-		c = c * CFrame.new(0, 0, PASOCOLA) * ANG(-0.13 - 0.05 * p.cola - 0.012 * i + 0.06 * math.sin(now * 1.3 - i * 0.55), (0.05 + 0.012 * i) * math.sin(now * 1.8 - i * 0.5), 0)
+		c = c * CFrame.new(0, 0, r.paso) * ANG(-0.13 - 0.05 * p.cola - 0.012 * i + 0.06 * math.sin(now * 1.3 - i * 0.55), (0.05 + 0.012 * i) * math.sin(now * 1.8 - i * 0.5), 0)
 	end
-	for _, b in ipairs(r.bones) do b[1].Transform = b[3] * B[b[2] ] end
+	for _, b in ipairs(r.bones) do b[1].Transform = b[3] * B[b[2] ] * GIRO end
 	-- las piezas invisibles siguen a los huesos
 	local puesta = {}
 	for _, s in ipairs(SIGUE) do

@@ -7,6 +7,8 @@ la animación, los efectos y la barra de vida los dibuja cada jugador (GranMonoC
 Cada ataque se anuncia en el atributo "Accion" del modelo: "nombre|hora del servidor|x|y|z".
 Los tiempos de golpe de aquí (T) tienen que ser los mismos que en GranMonoCliente.
 Para probarlo en Studio: workspace:SetAttribute("ForzarMono", true)
+El que sale es el Clásico. Vegeta, Bardock y Baby esperan en ServerStorage.Plantillas.OzaruVariantes:
+mientras tengan el atributo Bloqueado solo se pueden ver en Studio, con workspace.MonoVariante = "Vegeta"
 ]]
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
@@ -17,6 +19,7 @@ local Api = require(SSS:WaitForChild("AbilityApi"))
 while not (Api.ready and Api.hurt and Api.beamFired) do task.wait(0.2) end
 local CFG = require(RS:WaitForChild("KamehamehaConfig"))
 local template = game:GetService("ServerStorage"):WaitForChild("Plantillas"):WaitForChild("GranMono")
+local variantes = template.Parent:WaitForChild("OzaruVariantes")
 local npcs = workspace:WaitForChild("NPCs")
 local remotes = RS:WaitForChild("KamehamehaRemotes")
 local skillFx = remotes:WaitForChild("SkillFx")
@@ -73,9 +76,27 @@ local function victims(pos, range)
 	return list
 end
 
+-- cambia el cuerpo que se ve por el de una variante; las bloqueadas solo en Studio
+local function vestir(m)
+	local nombre = workspace:GetAttribute("MonoVariante")
+	local v = type(nombre) == "string" and variantes:FindFirstChild(nombre)
+	if not v or (v:GetAttribute("Bloqueado") and not RunService:IsStudio()) then return end
+	local vis, root = v:Clone(), m.HumanoidRootPart
+	vis.Name = "Ozaru"
+	m.Ozaru:Destroy()
+	for _, p in ipairs(vis:GetChildren()) do
+		if p:IsA("BasePart") then
+			p.CFrame = root.CFrame * p.Weld.C0
+			p.Weld.Part0 = root
+		end
+	end
+	vis.Parent = m
+end
+
 local function spawnBoss()
 	local m = template:Clone()
 	m.Name = "GranMono"
+	vestir(m)
 	local hum, root = m:WaitForChild("Humanoid"), m:WaitForChild("HumanoidRootPart")
 	local feet = m:GetAttribute("Pies")
 	local body = Vector3.new(CASA.X, ground(CASA.X, CASA.Z) or 0, CASA.Z) -- punto del suelo bajo su cuerpo
