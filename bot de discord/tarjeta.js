@@ -1,7 +1,7 @@
-// Tarjeta de llegada: la foto de la persona dentro del aro de Shenlong, con la letra tallada del juego
+// Tarjeta de llegada (cielo, marco y logo de ShenKai DB) y la letra tallada que usa el medidor de poder
 const fs = require('fs');
 const path = require('path');
-const { createCanvas, loadImage } = require('@napi-rs/canvas');
+const { createCanvas, loadImage, GlobalFonts } = require('@napi-rs/canvas');
 
 const ARTE = path.join(__dirname, 'arte');
 const U = 9.4; // puntos por unidad en la hoja de letras; una letra mide 94 de alto
@@ -45,35 +45,41 @@ function titulo(g, letras, t, x, y, alto, max, color) { // se encoge si no cabe
   pasa(g, hoja(letras, color), t, x, y, alto);
 }
 
-async function tarjeta(foto, nombre, numero) {
-  const [letras, altar, aro] = await cargar();
-  const W = 1000, H = 380, c = createCanvas(W, H), g = c.getContext('2d');
-  g.drawImage(altar, 330, 120, 1150, (1150 * H) / W, 0, 0, W, H);
-  g.fillStyle = 'rgba(3,12,12,0.33)';
-  g.fillRect(0, 0, W, H);
-
-  const k = 0.6, ox = 34, oy = 6, cx = ox + 224 * k, cy = oy + 376 * k, r = 163 * k;
-  const cara = await loadImage(foto);
-  g.save();
-  g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip();
-  g.drawImage(cara, cx - r, cy - r + 8, 2 * r, 2 * r);
-  g.restore();
-  g.drawImage(aro, 0, 0, 512, 608, ox, oy, 512 * k, 608 * k);
-
-  const X = 392, may = nombre.toLocaleUpperCase('es');
-  titulo(g, letras, 'NEW WARRIOR', X, 84, 40, 560, JADE);
-  if (sabe(may)) titulo(g, letras, may, X, 154, 78, 560, HUESO);
-  else { // nombres con signos o letras que no están talladas
-    let t = 66;
-    const fuente = () => (g.font = `bold ${t}px "Segoe UI", "Segoe UI Emoji", Arial, sans-serif`);
-    fuente();
-    while (t > 24 && g.measureText(nombre).width > 560) { t -= 3; fuente(); }
-    g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = TINTA; g.fillStyle = HUESO;
-    g.strokeText(nombre, X, 193, 570); g.fillText(nombre, X, 193, 570);
-  }
-  titulo(g, letras, 'ARRIVAL ' + numero, X, 270, 30, 560, 'rgb(232,80,84)');
-  g.fillStyle = RUBI; g.fillRect(0, H - 5, W, 5);
-  g.fillStyle = 'rgba(244,236,218,0.6)'; g.fillRect(0, H - 9, W, 1.5);
+// ---------- tarjeta de llegada: estilo del banner de ShenKai DB ----------
+if (fs.existsSync('C:/Windows/Fonts/ariblk.ttf')) GlobalFonts.registerFromPath('C:/Windows/Fonts/ariblk.ttf', 'Negra');
+let logo;
+function nube(x, X, Y, s) {
+  const L = [[-95, 8, 38], [-45, -22, 52], [25, -34, 60], [85, -4, 44], [125, 16, 28]];
+  const forma = (r, dy) => { x.beginPath(); for (const [a, b, w] of L) { x.moveTo(X + (a + w + r) * s, Y + (b + dy) * s); x.arc(X + a * s, Y + (b + dy) * s, (w + r) * s, 0, 7); } x.fill(); };
+  const corta = (h) => { x.beginPath(); x.rect(X - 160 * s, Y - 130 * s, 330 * s, (130 + h) * s); x.clip(); };
+  x.save(); corta(44); x.fillStyle = '#1d3f63'; forma(3, 0); corta(41); x.fillStyle = '#e9d9b4'; forma(0, 0); x.fillStyle = '#fdf4dc'; forma(-5, -7); x.restore();
+  x.fillStyle = '#1d3f63'; x.fillRect(X - 100 * s, Y + 41 * s, 230 * s, 3 * s);
+}
+function cielo(x, W, H) {
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1a63cc'); g.addColorStop(1, '#3f97ee'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+}
+function marco(x, W, H) {
+  for (const [m, q, l] of [[4, '#7c2208', 8], [8, '#f39a1d', 7], [13, '#c8330f', 3]]) { x.strokeStyle = q; x.lineWidth = l; x.strokeRect(m, m, W - 2 * m, H - 2 * m); }
+}
+function letrero(x, t, X, Y, alto, max, color) { // letra gorda con borde y relieve negro; se encoge si no cabe
+  const fuente = () => (x.font = `${alto}px Negra, "Segoe UI Emoji", "Segoe UI", sans-serif`); fuente();
+  while (alto > 22 && x.measureText(t).width > max) { alto -= 2; fuente(); }
+  x.lineJoin = 'round'; x.textBaseline = 'middle'; x.strokeStyle = '#0b0b0b'; x.lineWidth = alto * 0.2;
+  for (let q = 0; q <= alto * 0.08; q++) x.strokeText(t, X + q * 0.6, Y + q, max);
+  x.fillStyle = color; x.fillText(t, X, Y, max);
+}
+async function tarjeta(foto, nombre) {
+  logo ??= await loadImage(path.join(ARTE, 'shenkai_logo.png'));
+  const cara = await loadImage(foto), W = 1000, H = 380, c = createCanvas(W, H), x = c.getContext('2d');
+  x.imageSmoothingQuality = 'high';
+  cielo(x, W, H); nube(x, 430, 75, 0.42); nube(x, 330, 322, 0.36); nube(x, 900, 330, 0.3);
+  const cx = 140, cy = 190, r = 82;
+  for (const [k, q] of [[16, '#0b0b0b'], [12, '#ff9310'], [3, '#0b0b0b']]) { x.fillStyle = q; x.beginPath(); x.arc(cx, cy, r + k, 0, 7); x.fill(); }
+  x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip(); x.drawImage(cara, cx - r, cy - r, 2 * r, 2 * r); x.restore();
+  letrero(x, nombre, 268, 168, 66, 300, '#ffd91a');
+  letrero(x, 'has landed!', 268, 230, 32, 300, '#fdf4dc');
+  x.drawImage(logo, 583, 90, 400, 200);
+  marco(x, W, H);
   return c.encode('png');
 }
 module.exports = { tarjeta, cargar, titulo, sabe, hoja };
