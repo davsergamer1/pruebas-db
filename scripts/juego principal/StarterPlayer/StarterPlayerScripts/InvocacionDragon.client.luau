@@ -5,7 +5,7 @@ La aparición de Shenlong, que ven todos los del servidor:
   elige    -> (solo quien invoca) tarjetas con los tres deseos
   concede  -> los ojos arden, el dragón se deshace en luz, las esferas salen volando y vuelve el día
 El cuerpo son cuatro mallas con huesos (DragonDeseos.Cuerpo1-4) que siguen una curva calculada en cada fotograma: por eso ondula sin costuras.
-Las mallas y texturas se esculpen con ServerStorage.TallerDragon. Solo es imagen y sonido: el deseo lo da el servidor (EsferasDragon).
+La cabeza es una sola malla con huesos (Base, Quijada, Crin). El modelo sale de Blender (arte/shenlong y ozaru/shenlong roblox). Solo es imagen y sonido: el deseo lo da el servidor (EsferasDragon).
 ]]
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
@@ -147,37 +147,37 @@ end
 -- ═════ Dragón ═════
 local PASO, HUESOS, SECCIONES = 8, 15, 4 -- studs entre huesos, tramos por malla, mallas
 local NUCA = CFrame.new(0, -1.2, 13) -- dónde empieza el cuerpo respecto a la cabeza
-local QUIJADA = Vector3.new(0, -2.4, 2)
+local QUIJADA, CRIN = Vector3.new(0, -1.2, 9.4), Vector3.new(0, -1.2, 11) -- bisagra de la mandíbula y raíz de la melena
+local ABIERTA = 0.42 -- la malla está esculpida con la boca abierta estos radianes
+local GIRO = CFrame.Angles(0, math.pi, 0) -- así vienen orientados los huesos desde Blender
+local PARPADO, RUBI, FUEGO = Color3.fromRGB(62, 142, 20), Color3.fromRGB(226, 40, 30), Color3.fromRGB(242, 100, 48)
 local CUELLO = 8 -- huesos que unen la cabeza con la curva
-local ESCAMAS = game:GetService("MaterialService"):WaitForChild("EscamasDragon") -- solo lo usa Shenlong
 local function buildDragon(folder)
 	local model = make("Model", {Name = "Shenlong"}, folder)
 	local d = {model = model, cuerpo = {}, patas = {}, bigotes = {}, boca = 0, lanza = 0, vl = 0, meta = 0, vuela = 0, abre = 0, tAntes = 0, partes = {}}
 	for n = 1, SECCIONES do
 		local p = parts["Cuerpo" .. n]:Clone()
 		local h = {}
-		for j = 0, HUESOS do h[j] = p["H" .. j] end
+		for j = 0, HUESOS do h[j] = p.Raiz["H" .. j] end
 		p.Parent = model
 		d.cuerpo[n] = {p = p, h = h}
 	end
 	d.head, d.jaw = parts.Cabeza:Clone(), parts.Boca:Clone()
 	d.head.Parent, d.jaw.Parent = model, model
-	d.melena, d.melena0 = d.head.Melena, CFrame.new(parts.Cabeza.Melena:GetAttribute("Centro"))
+	d.quijada, d.crin = d.head.Craneo.Raiz.Quijada, d.head.Craneo.Raiz.Crin
+	d.mirada = make("Color3Value", {Name = "Mirada", Value = RUBI}, model) -- color de los ojos abiertos
+	d.cerrado = 1
 	d.ojos = {}
 	for _, p in ipairs(d.head:GetChildren()) do
 		if p.Name == "Ojo" then
 			d.ojos[#d.ojos + 1] = p
-			make("PointLight", {Name = "Brasa", Color = Color3.fromRGB(255, 40, 20), Range = 16, Brightness = 0, Shadows = false}, p)
+			make("PointLight", {Name = "Brasa", Color = Color3.fromRGB(255, 40, 20), Range = 8, Brightness = 0, Shadows = false}, p)
 		end
-	end
-	d.parpados, d.cerrado = {}, 1
-	for _, x in ipairs({1, -1}) do
-		d.parpados[#d.parpados + 1] = {x = x, p = part({Name = "Parpado", Shape = Enum.PartType.Ball, Size = Vector3.one * 3.3, Color = Color3.fromRGB(22, 58, 28), Material = Enum.Material.Leather, MaterialVariant = "EscamasDragon"}, model)}
 	end
 	for _, x in ipairs({1, -1}) do
 		local p = parts.Bigote:Clone()
 		local h = {}
-		for j = 0, 10 do h[j] = p["H" .. j] end
+		for j = 0, 10 do h[j] = p.Raiz["H" .. j] end
 		p.Parent = model
 		d.bigotes[#d.bigotes + 1] = {p = p, h = h, x = x}
 		for _, hueso in ipairs({5, 33}) do
@@ -190,19 +190,19 @@ local function buildDragon(folder)
 	-- vaho de la nariz
 	d.vaho = {}
 	for _, x in ipairs({1, -1}) do
-		local a = make("Attachment", {CFrame = CFrame.lookAlong(Vector3.new(2.8 * x, 2.6, -22) - parts.Cabeza.Craneo:GetAttribute("Centro"), Vector3.new(0.4 * x, -0.35, -1))}, d.head.Craneo)
+		local a = make("Attachment", {CFrame = CFrame.lookAlong(Vector3.new(1.8 * x, -1.2, -22.4), Vector3.new(0.4 * x, -0.35, -1))}, d.head.Craneo)
 		d.vaho[#d.vaho + 1] = make("ParticleEmitter", {Enabled = false, Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(214, 224, 216)), LightInfluence = 1, EmissionDirection = Enum.NormalId.Front,
 			Size = NumberSequence.new(0.8, 6), Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.86), NumberSequenceKeypoint.new(1, 1)}), Lifetime = NumberRange.new(0.9, 1.6), Speed = NumberRange.new(10, 18), Drag = 2, SpreadAngle = Vector2.new(10, 10),
 			Rotation = NumberRange.new(0, 360), Rate = 16 * mult}, a)
 	end
 	d.lamp = part({Name = "LuzCara", Size = Vector3.one * 0.2, Transparency = 1}, folder) -- luz delante de la cara
-	d.lampLuz = make("PointLight", {Color = Color3.fromRGB(255, 232, 196), Range = 60, Brightness = 1.6, Shadows = false}, d.lamp)
+	d.lampLuz = make("PointLight", {Color = Color3.fromRGB(255, 232, 196), Range = 60, Brightness = 0.5, Shadows = false}, d.lamp)
 	d.contra = part({Name = "Contraluz", Size = Vector3.one * 0.2, Transparency = 1}, folder)
-	make("PointLight", {Color = Color3.fromRGB(150, 196, 255), Range = 60, Brightness = 2.2, Shadows = false}, d.contra)
+	make("PointLight", {Color = Color3.fromRGB(150, 196, 255), Range = 60, Brightness = 0.7, Shadows = false}, d.contra)
 	d.luces = {}
 	for i = 8, 48, 8 do
 		local p = part({Name = "LuzCuerpo", Size = Vector3.one * 0.2, Transparency = 1}, folder)
-		make("PointLight", {Color = Color3.fromRGB(206, 226, 235), Range = 44, Brightness = 1.1, Shadows = false}, p)
+		make("PointLight", {Color = Color3.fromRGB(206, 226, 235), Range = 44, Brightness = 0.3, Shadows = false}, p)
 		d.luces[#d.luces + 1] = {p = p, i = i}
 	end
 	-- mientras es luz: silueta de oro y chispas que va dejando la cabeza
@@ -210,14 +210,15 @@ local function buildDragon(folder)
 	d.estela = make("ParticleEmitter", {Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(Color3.fromRGB(255, 246, 214), ORO), LightEmission = 1, LightInfluence = 0,
 		Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 3.4), NumberSequenceKeypoint.new(1, 0)}), Lifetime = NumberRange.new(0.8, 1.7), Speed = NumberRange.new(4, 20), SpreadAngle = Vector2.new(180, 180), Rate = 130 * mult}, d.lamp)
 	d.sol = make("PointLight", {Color = ORO, Range = 60, Brightness = 5, Shadows = false}, d.contra)
-	d.suaves = {}
+	d.suaves, d.pieles = {}, {}
 	for _, p in ipairs(model:GetDescendants()) do
 		if p:IsA("BasePart") then
 			d.partes[#d.partes + 1] = p
-			if p:IsA("MeshPart") and p.MaterialVariant ~= "EscamasDragon" and not p:FindFirstChildOfClass("SurfaceAppearance") then d.suaves[#d.suaves + 1] = {p = p, c = p.Color, m = p.Material, v = p.MaterialVariant} end
+			local piel = p:FindFirstChildOfClass("SurfaceAppearance")
+			if piel then d.pieles[#d.pieles + 1] = {sa = piel, orden = (tonumber(p.Name:match("^Cuerpo(%d)")) or 1) - 1}
+			elseif p:IsA("MeshPart") and p.Name ~= "Ojo" then d.suaves[#d.suaves + 1] = {p = p, c = p.Color, m = p.Material, v = p.MaterialVariant} end
 		end
 	end
-	ESCAMAS.EmissiveStrength = 0
 	-- jirones de tormenta que se quedan enganchados detrás del cuerpo
 	d.jirones = {}
 	for _, l in ipairs(d.luces) do
@@ -233,13 +234,11 @@ end
 local function energia(d, nivel, dura)
 	d.nivel = nivel
 	-- la luz se multiplica por el verde de la escama: con este tinte sale oro
-	ESCAMAS.EmissiveTint = Color3.new(1, 0.11, 0.02)
-	for _, c in ipairs(d.cuerpo) do c.p.SurfaceAppearance.EmissiveTint = Color3.new(1, 0.08, 0.02) end
-	tween(ESCAMAS, dura, {EmissiveStrength = nivel * 60}, Enum.EasingStyle.Sine)
-	for n, c in ipairs(d.cuerpo) do
-		task.delay((n - 1) * dura * 0.22, function() if d.nivel == nivel and c.p.Parent then tween(c.p.SurfaceAppearance, dura, {EmissiveStrength = nivel * 100}, Enum.EasingStyle.Sine) end end)
+	for _, l in ipairs(d.pieles) do
+		l.sa.EmissiveTint = Color3.new(1, 0.16, 0.1)
+		task.delay(l.orden * dura * 0.22, function() if d.nivel == nivel and l.sa.Parent then tween(l.sa, dura, {EmissiveStrength = nivel * 22}, Enum.EasingStyle.Sine) end end)
 	end
-	for _, o in ipairs(d.suaves) do -- crin, cuernos, bigotes, garras: no llevan mapa, se tiñen
+	for _, o in ipairs(d.suaves) do -- dientes, lengua, bigotes, garras: no llevan mapa, se tiñen
 		if nivel > 0.5 then o.p.Material, o.p.MaterialVariant = Enum.Material.Neon, "" end
 		tween(o.p, dura, {Color = nivel > 0.5 and Color3.fromRGB(255, 176, 84) or o.c}, Enum.EasingStyle.Sine)
 		if nivel <= 0.5 then o.p.Material, o.p.MaterialVariant = o.m, o.v end
@@ -275,16 +274,17 @@ local function poseDragon(d, s, t)
 	if d.boca > 0.5 then h *= CFrame.Angles(math.noise(t * 14, 3) * 0.06, math.noise(t * 14, 8) * 0.07, math.noise(t * 11, 5) * 0.05) end
 	d.headCF = h
 	d.head:PivotTo(h)
-	d.melena.CFrame = h * CFrame.new(0, 0, 7) * CFrame.Angles(math.sin(t * 2.1) * 0.035 - d.abre * 0.1 + math.noise(t * 9, 2) * 0.09 * d.abre, math.sin(t * 1.6) * 0.045, 0) * CFrame.new(0, 0, -7) * d.melena0 -- la crin reacciona
+	d.crin.CFrame = CFrame.new(CRIN) * CFrame.Angles(math.sin(t * 2.1) * 0.035 - d.abre * 0.1 + math.noise(t * 9, 2) * 0.09 * d.abre, math.sin(t * 1.6) * 0.045, 0) * GIRO -- la crin reacciona
 	local cierra = (not d.despierto or t % 4.3 < 0.13) and 1 or 0 -- duerme hasta que abre los ojos; luego parpadea
 	d.cerrado += (cierra - d.cerrado) * (1 - math.exp(-(d.despierto and t % 4.3 < 0.4 and 30 or 6) * dt))
-	for _, o in ipairs(d.parpados) do
-		local ab = 1 - d.cerrado -- al abrir se recoge hacia dentro, bajo la ceja
-		o.p.Size = Vector3.one * (3.3 - 1.1 * ab)
-		o.p.CFrame = h * CFrame.new((4.12 - 1.1 * ab) * o.x, 3.9 + 1.7 * ab, -4.55 + 1.2 * ab)
-		o.p.Transparency = (d.oculta or d.cerrado < 0.06) and 1 or 0
+	local luz = d.nivel and d.nivel > 0.5 and not d.despierto
+	for _, o in ipairs(d.ojos) do -- cerrado, el ojo toma el verde del párpado; abierto, arde
+		o.Color = d.mirada.Value:Lerp(luz and Color3.fromRGB(255, 176, 84) or PARPADO, d.cerrado)
+		o.Material = (luz or d.cerrado < 0.5) and Enum.Material.Neon or Enum.Material.SmoothPlastic
 	end
-	d.jaw:PivotTo(h * CFrame.new(QUIJADA) * CFrame.Angles(-(0.05 + 0.025 * math.sin(t * 1.4) + d.boca * 0.62), 0, 0) * CFrame.new(-QUIJADA))
+	local muerde = CFrame.new(QUIJADA) * CFrame.Angles(ABIERTA - (0.05 + 0.025 * math.sin(t * 1.4) + d.boca * 0.5), 0, 0)
+	d.quijada.CFrame = muerde * GIRO
+	d.jaw:PivotTo(h * muerde * CFrame.new(-QUIJADA)) -- dientes de abajo y lengua
 	d.lamp.Position = hp + look * 34 + Vector3.new(0, 10, 0) + h.RightVector * 14
 	d.contra.Position = hp - look * 6 + Vector3.new(0, 20, 0) - h.RightVector * 16
 
@@ -324,7 +324,7 @@ local function poseDragon(d, s, t)
 		local medio = fr[o + 8]
 		local inv = medio:Inverse()
 		sec.p.CFrame = medio
-		for j = 0, HUESOS do sec.h[j].CFrame = inv * fr[o + j] end
+		for j = 0, HUESOS do sec.h[j].CFrame = inv * fr[o + j] * GIRO end
 	end
 	for _, j in ipairs(d.jirones) do j.p.Position = fr[j.i].Position - FRONT * 24 + Vector3.new(0, 4, 0) end
 	for _, l in ipairs(d.luces) do l.p.Position = fr[l.i].Position + FRONT * 17 + Vector3.new(0, 6, 0) end
@@ -336,7 +336,7 @@ local function poseDragon(d, s, t)
 	end
 	-- bigotes: salen hacia delante y se doblan hacia atrás, ondeando
 	for _, b in ipairs(d.bigotes) do
-		local p = Vector3.new(3.1 * b.x, 0.2, -20.4)
+		local p = Vector3.new(3.7 * b.x, -3.3, -18.9)
 		local medio = h
 		b.p.CFrame = medio
 		for j = 0, 10 do
@@ -344,26 +344,23 @@ local function poseDragon(d, s, t)
 			local e = math.min(1, k * 2.2)
 			local dir = Vector3.new(b.x * (0.95 - 0.5 * e + 0.35 * math.sin(t * 1.7 - j * 0.6 + b.x) * k), -0.05 - 0.35 * e + 0.5 * math.sin(t * 1.3 - j * 0.55) * k, -0.55 + 1.35 * e).Unit
 			local der = Vector3.yAxis:Cross(dir).Unit
-			b.h[j].CFrame = CFrame.fromMatrix(p, der, dir:Cross(der), dir)
-			p += dir * 4
+			b.h[j].CFrame = CFrame.fromMatrix(p, der, dir:Cross(der), dir) * GIRO
+			p += dir * 6.5
 		end
 	end
 end
 
--- estrellas de una esfera (i = 7 es la del centro: la de cuatro)
+-- qué esfera va en cada hueco (i = 7 es la del centro: la de cuatro). Las estrellas están en la propia malla
 local STARS = {1, 2, 3, 5, 6, 7, 4}
-local function starFace(ball, i)
-	local n = STARS[i]
-	local bb = make("BillboardGui", {Size = UDim2.fromScale(1.9, 1.9), StudsOffset = Vector3.new(0, 0, 1.05), LightInfluence = 0}, ball)
-	local ring = n >= 6 and n - 1 or n
-	local size = n == 1 and 0.46 or (n <= 3 and 0.34 or 0.27)
-	local rad = n == 1 and 0 or (n <= 3 and 0.19 or 0.25)
-	for k = 0, ring - 1 + (n >= 6 and 1 or 0) do
-		local a = -math.pi / 2 + k / ring * math.pi * 2 + ((n == 2 and math.pi / 2) or (n == 4 and math.pi / 4) or 0)
-		local d = k == ring and 0 or rad
-		make("TextLabel", {AnchorPoint = C, Position = UDim2.fromScale(0.5 + math.cos(a) * d, 0.5 + math.sin(a) * d), Size = UDim2.fromScale(size, size), BackgroundTransparency = 1, Text = "★", TextScaled = true,
-			Font = Enum.Font.GothamBold, TextColor3 = Color3.fromRGB(150, 14, 10)}, bb)
-	end
+local function pintaEsfera(b, color) -- con textura el color va en ella; hecha luz, en la pieza
+	local piel = b:FindFirstChildOfClass("SurfaceAppearance")
+	if piel then piel.Color = color end
+	b.Color = color
+end
+local function miraEsfera(b) -- las estrellas siempre de cara a la cámara
+	local p, c = b.Position, workspace.CurrentCamera.CFrame.Position
+	local v = c - p
+	if Vector3.new(v.X, 0, v.Z).Magnitude > 0.1 then b.CFrame = CFrame.lookAlong(p, v) end
 end
 
 -- ═════ Cielo ═════
@@ -376,7 +373,7 @@ local function night(on)
 		local atm = Lighting:FindFirstChildOfClass("Atmosphere")
 		sky = {clock = Lighting.ClockTime, bright = Lighting.Brightness, out = Lighting.OutdoorAmbient, amb = Lighting.Ambient, atm = atm, density = atm and atm.Density, color = atm and atm.Color, decay = atm and atm.Decay}
 		tint = make("ColorCorrectionEffect", {Name = "CieloDragon"}, Lighting)
-		tween(Lighting, 2.4, {ClockTime = sky.clock > 12 and 23.9 or 0, Brightness = 2, OutdoorAmbient = Color3.fromRGB(150, 164, 196), Ambient = Color3.fromRGB(128, 138, 168)}, Enum.EasingStyle.Sine)
+		tween(Lighting, 2.4, {ClockTime = sky.clock > 12 and 23.9 or 0, Brightness = 2, OutdoorAmbient = Color3.fromRGB(104, 114, 138), Ambient = Color3.fromRGB(86, 94, 116)}, Enum.EasingStyle.Sine)
 		if atm then tween(atm, 2.4, {Color = Color3.fromRGB(38, 52, 78), Decay = Color3.fromRGB(18, 24, 44)}) end
 		tween(tint, 2.4, {TintColor = Color3.fromRGB(222, 232, 255), Contrast = -0.06})
 	elseif sky then
@@ -691,8 +688,8 @@ local function start(who)
 	for i = 1, 7 do
 		local a = i / 7 * math.pi * 2
 		local p = i == 7 and Vector3.zero or Vector3.new(math.cos(i / 6 * math.pi * 2), 0, math.sin(i / 6 * math.pi * 2)) * 3.7
-		local b = part({Shape = Enum.PartType.Ball, Size = Vector3.one * 1.9, Color = Color3.fromRGB(236, 118, 14), Material = Enum.Material.Glass, Transparency = 0.1, Reflectance = 0.2, Position = BASE + p + Vector3.new(0, 7, 0)}, folder)
-		starFace(b, i)
+		local b = parts.Esferas["Esfera" .. STARS[i]]:Clone()
+		b.Size, b.Position, b.Parent = Vector3.one * 1.9, BASE + p + Vector3.new(0, 7, 0), folder
 		tween(b, 0.5 + i * 0.09, {Position = BASE + p + Vector3.new(0, 0.7, 0)}, Enum.EasingStyle.Bounce)
 		s.balls[i] = b
 	end
@@ -796,16 +793,16 @@ local function start(who)
 		tween(pillar, 1.6, {Size = Vector3.new(420, 0.8, 0.8), Transparency = 0.9})
 		tween(halo, 1.6, {Size = Vector3.new(420, 7, 7), Transparency = 0.96})
 	end)
-	step(T_OJOS - 0.6, function() tween(s.dragon.lampLuz, 0.2, {Brightness = 0.35}) end) -- la cara queda en sombra
+	step(T_OJOS - 0.6, function() tween(s.dragon.lampLuz, 0.2, {Brightness = 0.15}) end) -- la cara queda en sombra
 	step(T_OJOS, function() -- abre los ojos
 		s.dragon.despierto = true
+		s.dragon.mirada.Value = Color3.fromRGB(255, 214, 170)
+		tween(s.dragon.mirada, 0.9, {Value = RUBI}) -- fogonazo y se queda en brasa
 		bolt(folder, BASE - FRONT * 90 + RIGHT * 50)
 		for _, o in ipairs(s.dragon.ojos) do
-			o.Iris.Color3 = Color3.new(9, 6, 5)
-			tween(o.Iris, 0.9, {Color3 = Color3.new(2.6, 2.2, 2.2)}) -- fogonazo y se queda en brasa
 			make("ParticleEmitter", {Name = "Fulgor", Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(Color3.fromRGB(255, 50, 20)), LightEmission = 1, LightInfluence = 0, LockedToPart = true, ZOffset = 1.4,
 				Size = NumberSequence.new(5.5), Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.82), NumberSequenceKeypoint.new(1, 1)}), Lifetime = NumberRange.new(0.8), Speed = NumberRange.new(0), Rate = 5}, make("Attachment", {}, o))
-			tween(o.Brasa, 0.25, {Brightness = 4})
+			tween(o.Brasa, 0.25, {Brightness = 0.6})
 		end
 		sound(THUNDER, 0.5, 0.7, 10)
 	end)
@@ -816,10 +813,10 @@ local function start(who)
 	step(T_RUGE + 1.3, function() s.dragon.meta = 3 end)
 	step(T_RUGE - 0.1, function()
 		s.dragon.meta = 13
-		tween(s.dragon.lampLuz, 0.3, {Brightness = 1.8})
+		tween(s.dragon.lampLuz, 0.3, {Brightness = 1})
 		s.boca = 1
 		rugir(s, 1.5, 0.85, 2.28)
-		energia(s.dragon, 0.16, 0.25)
+		energia(s.dragon, 0.03, 0.25)
 		task.delay(1, function() if scene == s and not s.leaving then energia(s.dragon, 0, 0.9) end end)
 		for _, v in ipairs(s.dragon.vaho) do v:Emit(math.floor(22 * mult)) end
 	end)
@@ -852,7 +849,10 @@ local function start(who)
 		for i, b in ipairs(s.balls) do
 			-- brillan con su latido: el punto más fuerte del audio está en el 40 %
 			local late = s.coro and s.coro.IsPlaying and 0.5 + 0.5 * math.cos((s.coro.TimePosition / math.max(s.coro.TimeLength, 0.1) - 0.4) * math.pi * 2) or 0.5 + 0.5 * math.sin(t * 5 + i * 0.4)
-			if b.Parent then b.Color = b:GetAttribute("Viva") and Color3.fromRGB(255, 120, 10):Lerp(Color3.fromRGB(255, 226, 110), late) or Color3.fromRGB(196, 92, 14) end
+			if b.Parent then
+				pintaEsfera(b, b:GetAttribute("Viva") and Color3.fromRGB(255, 120, 10):Lerp(Color3.fromRGB(255, 226, 110), late) or Color3.fromRGB(196, 92, 14))
+				miraEsfera(b)
+			end
 		end
 		if s.dragon and s.born and not s.gone then
 			debug.profilebegin("Shenlong")
@@ -886,11 +886,11 @@ local function finish(who, id)
 	if d then
 		s.boca = 0.1
 		d.meta = -13
+		tween(d.mirada, 0.4, {Value = FUEGO})
 		task.delay(0.05, rugir, s, 1.4, 0.95, 0) -- el rugido crece y revienta al abrir la boca
 		for _, v in ipairs(d.vaho) do v.Enabled = false end
 		for _, o in ipairs(d.ojos) do
-			tween(o.Iris, 0.4, {Color3 = Color3.new(8, 5, 3)})
-			tween(o.Brasa, 0.4, {Brightness = 8, Range = 30})
+			tween(o.Brasa, 0.4, {Brightness = 1.6, Range = 14})
 		end
 		d.brillo.Enabled = true
 		tween(d.brillo, 1.1, {FillTransparency = 0.7, OutlineTransparency = 0.55}, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
@@ -958,7 +958,7 @@ local function finish(who, id)
 		local cola = make("Trail", {Enabled = false, Attachment0 = a0, Attachment1 = a1, FaceCamera = true, Lifetime = 0.55, LightEmission = 1, LightInfluence = 0, Color = ColorSequence.new(Color3.fromRGB(255, 232, 150), Color3.fromRGB(255, 120, 16)),
 			Transparency = NumberSequence.new(0.1, 1), WidthScale = NumberSequence.new(1, 0)}, b)
 		s.vuelo = s.vuelo or {}
-		s.vuelo[i] = {b = b, p0 = b.Position, a0 = a0, a1 = a1, cola = cola, cara = b:FindFirstChildOfClass("BillboardGui"), k = 1}
+		s.vuelo[i] = {b = b, p0 = b.Position, a0 = a0, a1 = a1, cola = cola, k = 1}
 	end
 	s.moverEsferas = function(e, dt)
 		if e < 0.9 then return end
@@ -977,7 +977,11 @@ local function finish(who, id)
 				local toma = math.clamp((e - 0.9) / 0.7, 0, 1) -- despegan de su hueco sin saltos
 				pos = (o.p0 + Vector3.new(0, 3 * math.sin(toma * math.pi / 2), 0)):Lerp(pos, toma * toma * (3 - 2 * toma))
 				o.cola.Enabled = e > 1.2
-				if o.b.Material ~= Enum.Material.Neon then o.b.Material, o.b.Transparency = Enum.Material.Neon, 0 end
+				if o.b.Material ~= Enum.Material.Neon then -- se vuelve luz
+					o.b.Material = Enum.Material.Neon
+					local piel = o.b:FindFirstChildOfClass("SurfaceAppearance")
+					if piel then piel:Destroy() end
+				end
 			else -- cada una por su lado, como un cometa que cae en el horizonte
 				local w = e - F_ESTALLA
 				if not o.lejos then
@@ -993,10 +997,6 @@ local function finish(who, id)
 			o.k += (k - o.k) * (1 - math.exp(-9 * dt))
 			o.b.Size = Vector3.one * 1.9 * o.k
 			o.b.Position = pos
-			if o.cara then
-				o.cara.Size = UDim2.fromScale(1.9 * o.k, 1.9 * o.k)
-				o.cara.StudsOffset = Vector3.new(0, 0, 1.05 * o.k)
-			end
 		end
 	end
 	task.delay(1, function()

@@ -91,21 +91,12 @@ function Escenario.abrir(nombre)
 	local esferas = {}
 	for n, alto in ipairs({3.1, 1.7, 2.6, 1.2, 2.4, 1.6, 3.4}) do
 		local a = math.rad((n - 4) * 21)
-		local cf = CFrame.new(math.sin(a) * 7.7, alto, math.cos(a) * 7.7) * CFA(0, n, 0)
-		local b = pieza(V(1.25, 1.25, 1.25), cf * CFrame.new(0, 0.62, 0), rgb(236, 118, 14), M.Glass, Enum.PartType.Ball)
-		b.Transparency, b.Reflectance, b.CastShadow = 0.1, 0.15, false
+		local cf = CFrame.new(math.sin(a) * 7.7, alto, math.cos(a) * 7.7)
+		local sitio = pieza(V(1.25, 1.25, 1.25), cf * CFrame.new(0, 0.62, 0), rgb(236, 118, 14), M.Glass, Enum.PartType.Ball)
+		local b = game:GetService("ReplicatedStorage"):WaitForChild("DragonDeseos"):WaitForChild("Esferas"):WaitForChild("Esfera" .. n):Clone() -- las estrellas miran a la cámara
+		b.Size, b.CFrame, b.CastShadow, b.Parent = sitio.Size, sitio.CFrame, false, sitio.Parent
+		sitio:Destroy()
 		local luz = new("PointLight", {Color = rgb(255, 160, 60), Range = 7, Brightness = 0.9}, b)
-		local cara = new("BillboardGui", {Size = UDim2.fromScale(1.25, 1.25), StudsOffset = V(0, 0, 0.7), LightInfluence = 0, MaxDistance = 200}, b)
-		local aro = n >= 6 and n - 1 or n
-		local tam, r = n == 1 and 0.46 or (n <= 3 and 0.34 or 0.27), n == 1 and 0 or (n <= 3 and 0.19 or 0.25)
-		local function estrella(x, y)
-			new("TextLabel", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(x, y), Size = UDim2.fromScale(tam, tam), BackgroundTransparency = 1, Text = "★", TextScaled = true, Font = Enum.Font.GothamBold, TextColor3 = rgb(150, 14, 10)}, cara)
-		end
-		for i = 0, aro - 1 do
-			local g = -math.pi / 2 + i / aro * math.pi * 2 + ((n == 2 and math.pi / 2) or (n == 4 and math.pi / 4) or 0)
-			estrella(0.5 + math.cos(g) * r, 0.5 + math.sin(g) * r)
-		end
-		if n >= 6 then estrella(0.5, 0.5) end
 		local halo = new("ParticleEmitter", {Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(rgb(255, 150, 40)), Size = NS(0, 2.3, 1, 2.3), Transparency = NS(0, 1, 0.5, 0.78, 1, 1), Lifetime = NumberRange.new(1.6), Speed = NumberRange.new(0), Rate = 2,
 			LockedToPart = true, LightEmission = 1, LightInfluence = 0, ZOffset = -0.8}, b)
 		esferas[n] = {b, luz, b.CFrame}

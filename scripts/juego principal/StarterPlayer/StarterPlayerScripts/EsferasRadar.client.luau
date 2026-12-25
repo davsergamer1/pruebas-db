@@ -30,28 +30,12 @@ local function circle(o) make("UICorner", {CornerRadius = UDim.new(0.5, 0)}, o) 
 local folder = make("Folder", {Name = "MisEsferas"}, workspace)
 local balls = {}
 
-local function stars(gui, n)
-	local ring = n >= 6 and n - 1 or n
-	local s = n == 1 and 0.46 or (n <= 3 and 0.34 or 0.27)
-	local r = n == 1 and 0 or (n <= 3 and 0.19 or 0.25)
-	local function star(x, y)
-		make("TextLabel", {AnchorPoint = C, Position = UDim2.fromScale(x, y), Size = UDim2.fromScale(s, s), BackgroundTransparency = 1, Text = "★", TextScaled = true,
-			Font = Enum.Font.GothamBold, TextColor3 = Color3.fromRGB(150, 14, 10)}, gui)
-	end
-	for i = 0, ring - 1 do
-		local a = -math.pi / 2 + i / ring * math.pi * 2 + ((n == 2 and math.pi / 2) or (n == 4 and math.pi / 4) or 0)
-		star(0.5 + math.cos(a) * r, 0.5 + math.sin(a) * r)
-	end
-	if n >= 6 then star(0.5, 0.5) end
-end
+local ESFERAS = RS:WaitForChild("DragonDeseos"):WaitForChild("Esferas") -- mallas con las estrellas esculpidas
 
 local function newBall(n, pos)
-	local core = make("Part", {Name = "Esfera" .. n, Shape = Enum.PartType.Ball, Size = Vector3.one * 2.8, Color = Color3.fromRGB(236, 118, 14), Material = Enum.Material.Glass, Transparency = 0.12,
-		Reflectance = 0.22, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Position = pos}, folder)
+	local core = ESFERAS:WaitForChild("Esfera" .. n):Clone()
+	core.Size, core.Position, core.CastShadow, core.Parent = Vector3.one * 2.8, pos, false, folder
 	make("PointLight", {Color = Color3.fromRGB(255, 180, 60), Range = 16, Brightness = 2.2}, core)
-	local bb = make("BillboardGui", {Size = UDim2.fromScale(2.8, 2.8), StudsOffset = Vector3.new(0, 0, 1.5), LightInfluence = 0, MaxDistance = 260}, core)
-	stars(bb, n)
-	circle(make("Frame", {AnchorPoint = C, Position = UDim2.fromScale(0.33, 0.24), Size = UDim2.fromScale(0.16, 0.07), Rotation = -32, BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.45, BorderSizePixel = 0}, bb))
 	make("ParticleEmitter", {Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(Color3.fromRGB(255, 240, 190), Color3.fromRGB(255, 170, 40)),
 		Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 0.7), NumberSequenceKeypoint.new(1, 0)}), Lifetime = NumberRange.new(0.8, 1.5), Speed = NumberRange.new(1, 3),
 		SpreadAngle = Vector2.new(180, 180), Rate = 9, LightEmission = 1}, core)
@@ -184,8 +168,11 @@ end
 local acc, wasResting = 0, false
 RunService.RenderStepped:Connect(function(dt)
 	local t = os.clock()
+	local ojo = workspace.CurrentCamera.CFrame.Position
 	for n, b in pairs(balls) do
-		b.core.Position = b.pos + Vector3.new(0, math.sin(t * 1.8 + n) * 0.35, 0)
+		local p = b.pos + Vector3.new(0, math.sin(t * 1.8 + n) * 0.35, 0)
+		local v = Vector3.new(ojo.X - p.X, 0, ojo.Z - p.Z)
+		b.core.CFrame = v.Magnitude > 0.1 and CFrame.lookAlong(p, v) or CFrame.new(p) -- las estrellas, de cara a ti
 		local l = b.core.Latido -- la luz sube y baja con el latido que se oye
 		b.core.PointLight.Brightness = 2.4 + 1.4 * math.cos((l.TimePosition / math.max(l.TimeLength, 0.1) - 0.4) * math.pi * 2)
 	end

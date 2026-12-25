@@ -1,6 +1,6 @@
 using System; using System.Collections; using System.Collections.Generic; using System.Drawing; using System.IO; using System.Linq; using System.Net; using System.Net.Http; using System.Net.Http.Headers; using System.Net.WebSockets; using System.Text; using System.Threading; using System.Threading.Tasks; using System.Web.Script.Serialization;
 using D=System.Collections.Generic.Dictionary<string,object>;
-// Bot Shenlong de PRUEBASDB: tarjeta de llegada, verificacion con pregunta y roles que elige cada quien.
+// Bot Shenlong de ShenKai DB: tarjeta de llegada, verificacion con pregunta y roles que elige cada quien.
 // La clave se lee de su archivo privado; aqui no va nunca.
 class Bot {
   const string CLAVE=@"C:\Users\usuario\.discord-pruebas-db\clave.txt", API="https://discord.com/api/v10"; const int JADE=0x2E8B57, RUBI=0xB5182B;

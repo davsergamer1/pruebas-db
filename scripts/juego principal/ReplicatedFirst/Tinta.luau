@@ -10,12 +10,12 @@ local Tinta = {
 	ENERGIA = "rbxassetid://117955366505475", -- relleno de las barras (vida, vida baja, ki, siluetas) y chapa del nivel
 	PANEL  = "rbxassetid://108984227007201", -- panel del jugador (400 x 116), energía de la EXP y placas de habilidad (220 x 36)
 	ESCAMA = "rbxassetid://113711542686827", PAPEL = "rbxassetid://74895184508759", -- placas de escama de Shenlong y esfera de la tecla; pergamino y laca
-	SHENLONG = "rbxassetid://116306518506388", SHENLUZ = "rbxassetid://115249902966468", -- retratos del Shenlong 3D del juego: de pie (607 x 1024), y el mismo con las escamas encendidas
-	SHENFILA = "rbxassetid://134948532614463", SHENRUGE = "rbxassetid://132961650435943", SHENARO = "rbxassetid://72681853882428", -- tumbado (dos mitades), rugiendo y enroscado en aro; cada hoja trae también su versión encendida
-	SHENNADA = "rbxassetid://115478345456588", -- nadando, con garras y cuello erguido (dos mitades de 1024 x 180, y las mismas encendidas en jade)
+	SHENLONG = "rbxassetid://93416892740143", SHENLUZ = "rbxassetid://73204397537027", -- retratos del Shenlong 3D del juego: de pie (607 x 1024), y el mismo con las escamas encendidas
+	SHENFILA = "rbxassetid://116965992345925", SHENRUGE = "rbxassetid://130004526614961", SHENARO = "rbxassetid://112731145353805", -- tumbado (dos mitades), rugiendo y enroscado en aro; cada hoja trae también su versión encendida
+	SHENNADA = "rbxassetid://120669667113072", -- nadando, con garras y cuello erguido (dos mitades de 1024 x 180, y las mismas encendidas en jade)
 	BARRAS = "rbxassetid://73075671784185", -- riel, relleno de escamas (gris, para teñir), filo de luz y cresta de púas
 	OZARU  = "rbxassetid://101764605255245", -- garras del Ozaru: izquierda (400 x 440), derecha (en 420,0: 400 x 380) y placa de la vida (en 0,700: 1024 x 240) (memory\arte-ozaru-altar\garras.ps1)
-	GARRA  = "rbxassetid://84100987203438", LOGO = "rbxassetid://97857443920267", -- letra propia, placa de esquinas de templo, esferas de 1 a 7 estrellas y púas; emblema del juego
+	GARRA  = "rbxassetid://77616083936549", LOGO = "rbxassetid://74260024667895", -- letra propia, placa de esquinas de templo, esferas de 1 a 7 estrellas y púas; emblema del juego
 	JOYA   = "rbxassetid://88870406425834", -- escamas rubí (acción principal) y jade (elegido), chapa del nivel y logo
 	ENSO   = "rbxassetid://125972890526677", -- círculo de una sola pincelada
 	TRAZO  = "rbxassetid://79382229666719",  -- brochazo
@@ -170,11 +170,11 @@ end
 -- ═════ Shenlong vivo: el retrato va cortado en tiras que ondulan una detrás de otra, y una ola de luz le recorre las escamas ═════
 -- hoja = {id, trozos {x, y, w, h}, idLuz, trozos encendidos}; eje = "x" (tumbado) o "y" (de pie)
 Tinta.POSES = {
-	pie = {hoja = {"SHENLONG", {{0, 0, 607, 1024}}, "SHENLUZ", {{0, 0, 607, 1024}}}, eje = "y", n = 36, onda = 0.013, vueltas = 7, ojo = {0.69, 0.105}},
-	fila = {hoja = {"SHENFILA", {{0, 0, 802, 240}, {0, 256, 800, 240}}, "SHENFILA", {{0, 512, 802, 240}, {0, 768, 800, 240}}}, eje = "x", n = 64, onda = 0.035, vueltas = 9, ojo = {0.0765, 0.683}},
-	nada = {hoja = {"SHENNADA", {{0, 0, 1024, 180}, {0, 256, 1024, 180}}, "SHENNADA", {{0, 512, 1024, 180}, {0, 768, 1024, 180}}}, eje = "x", n = 80, nada = true, ojo = {0.0507, 0.471}},
-	ruge = {hoja = {"SHENRUGE", {{0, 0, 1000, 507}}, "SHENRUGE", {{0, 516, 1000, 507}}}, eje = "x", n = 56, onda = 0.016, vueltas = 4, ojo = {0.247, 0.424}},
-	aro = {hoja = {"SHENARO", {{0, 0, 508, 606}}, "SHENARO", {{514, 0, 508, 606}}}, eje = "y", n = 1, onda = 0, vueltas = 0, ojo = {0.446, 0.22}},
+	pie = {hoja = {"SHENLONG", {{0, 0, 607, 1024}}, "SHENLUZ", {{0, 0, 607, 1024}}}, eje = "y", n = 36, onda = 0.013, vueltas = 7, ojo = {0.6689, 0.1937}},
+	fila = {hoja = {"SHENFILA", {{0, 0, 802, 240}, {0, 256, 800, 240}}, "SHENFILA", {{0, 512, 802, 240}, {0, 768, 800, 240}}}, eje = "x", n = 64, onda = 0.035, vueltas = 9, ojo = {0.0955, 0.6426}},
+	nada = {hoja = {"SHENNADA", {{0, 0, 1024, 180}, {0, 256, 1024, 180}}, "SHENNADA", {{0, 512, 1024, 180}, {0, 768, 1024, 180}}}, eje = "x", n = 80, nada = true, ojo = {0.0564, 0.5635}},
+	ruge = {hoja = {"SHENRUGE", {{0, 0, 1000, 507}}, "SHENRUGE", {{0, 516, 1000, 507}}}, eje = "x", n = 56, onda = 0.016, vueltas = 4, ojo = {0.2619, 0.4798}},
+	aro = {hoja = {"SHENARO", {{0, 0, 508, 606}}, "SHENARO", {{514, 0, 508, 606}}}, eje = "y", n = 1, onda = 0, vueltas = 0, ojo = {0.4283, 0.2573}},
 }
 local vivos, reloj = {}, nil
 -- «nada»: el cuerpo sigue una ola que corre de la cabeza a la cola y cada tira gira con ella; la cabeza va de una pieza

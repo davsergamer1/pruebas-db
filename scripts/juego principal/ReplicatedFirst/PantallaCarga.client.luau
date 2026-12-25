@@ -48,7 +48,7 @@ local function tween(o, t, goal, style, dir)
 end
 
 -- ═════ Imagen: foto del altar de Shenlong en la tormenta ═════
-local FOTO = "rbxassetid://116013613372790"
+local FOTO = "rbxassetid://89700384337053"
 local ASPECTO, FOCO = 1688 / 743, 0.6 -- FOCO: qué parte de la foto (a lo ancho) no se puede cortar: la plataforma
 local GOLD = Color3.fromRGB(240, 232, 214)
 local gui = new("ScreenGui", {Name = "PantallaCarga", ScreenInsets = Enum.ScreenInsets.None, DisplayOrder = 10000, ResetOnSpawn = false,
@@ -76,6 +76,13 @@ for i = 1, 34 do
 	new("UICorner", {CornerRadius = UDim.new(0.5, 0)}, m)
 	motes[i] = {f = m, x = math.random(), sp = 0.03 + math.random() * 0.07, ph = math.random() * 9}
 end
+-- el logo del juego, arriba a la izquierda: el guerrero queda a la derecha
+local logo = new("ImageLabel", {Name = "Logo", Position = UDim2.fromScale(0.04, 0.06), Size = UDim2.fromScale(0.36, 0.4), BackgroundTransparency = 1, Image = Tinta.LOGO, ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 5}, bg)
+new("UIAspectRatioConstraint", {AspectRatio = 2}, logo)
+task.spawn(function()
+	pcall(function() ContentProvider:PreloadAsync({logo}) end)
+	if logo.Parent then tween(logo, 0.5, {ImageTransparency = 0}) end
+end)
 -- texto abajo a la izquierda y la barra de lado a lado
 local box = new("Frame", {AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0.05, 0.93), Size = UDim2.fromScale(0.9, 0.22), BackgroundTransparency = 1, ZIndex = 5}, bg)
 local text = new("TextLabel", {Position = UDim2.fromScale(0, -0.32), Size = UDim2.fromScale(0.8, 0.42), BackgroundTransparency = 1, FontFace = TITLE, TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Bottom,

@@ -18,7 +18,7 @@ local Animador = require(RS:WaitForChild("AnimadorGuerrero"))
 local remotes = RS:WaitForChild("PersonajeRemotes")
 local Tinta = require(game:GetService("ReplicatedFirst"):WaitForChild("Tinta")) -- las piezas de Shenlong
 
-local FONDO = "rbxassetid://116013613372790"
+local FONDO = "rbxassetid://89700384337053"
 local TITULO = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 local TEXTO = Font.new("rbxasset://fonts/families/TitilliumWeb.json", Enum.FontWeight.SemiBold)
 local rgb, V, CFA = Color3.fromRGB, Vector3.new, CFrame.Angles
